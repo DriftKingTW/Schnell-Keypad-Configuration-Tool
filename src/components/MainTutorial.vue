@@ -1,217 +1,192 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
-import { Splide, SplideSlide } from "@splidejs/vue-splide";
-import ChevronRightIcon from "icons/ChevronRight.vue";
-import ChevronLeftIcon from "icons/ChevronLeft.vue";
-import FastForwardIcon from "icons/FastForward.vue";
-import CheckIcon from "icons/Check.vue";
-import "@splidejs/vue-splide/css";
+import { nextTick, onBeforeUnmount, onMounted, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { driver, type Driver, type DriveStep } from "driver.js";
+import "driver.js/dist/driver.css";
 
-const props = defineProps(["modelValue"]);
-const emit = defineEmits(["update:modelValue"]);
+// A guided tour over the page itself: each step highlights the real control
+// it describes, so there are no screenshots to fall out of date.
 
-const slides = [
-  {
-    src: `${import.meta.env.BASE_URL}tutorial_images/dark/tutorial_key_tc.jpg`,
-    alt: "Step 1",
-  },
-  {
-    src: `${
-      import.meta.env.BASE_URL
-    }tutorial_images/dark/tutorial_macro_tc.jpg`,
-    alt: "Step 2",
-  },
-  {
-    src: `${
-      import.meta.env.BASE_URL
-    }tutorial_images/dark/tutorial_update_tc.jpg`,
-    alt: "Step 3",
-  },
+const props = defineProps<{ modelValue: boolean }>();
+const emit = defineEmits<{ (e: "update:modelValue", value: boolean): void }>();
+
+const { t, tm } = useI18n();
+
+// Steps in order; `element` is a CSS selector (omit it for a centered step).
+// A step whose element is not on the page (e.g. cloud sign-in when Supabase
+// is not configured) is skipped.
+const stepDefs: { key: string; element?: string }[] = [
+  { key: "welcome" },
+  { key: "transport", element: '[data-tour="transport"]' },
+  { key: "connect", element: '[data-tour="connect"]' },
+  { key: "keys", element: "#keymap" },
+  { key: "layout", element: "#toolbar" },
+  { key: "macros", element: '[data-tour="macros"]' },
+  { key: "export", element: '[data-tour="export"]' },
+  { key: "cloud", element: '[data-tour="cloud"]' },
+  { key: "firmware", element: '[data-tour="firmware"]' },
+  { key: "replay", element: '[data-tour="replay"]' },
 ];
-const progressWidth = ref(0);
-const splide: any = ref(null);
-const isLastSlide = ref(false);
-const isFirstSlide = ref(true);
-const showOnStart = ref(false);
 
-// check if user has seen tutorial before
-if (localStorage.getItem("showOnStart") === "false") {
-  showOnStart.value = false;
-  emit("update:modelValue", false);
-} else {
-  showOnStart.value = true;
-  emit("update:modelValue", true);
-}
+// Step text may name UI buttons as {placeholders}; they are filled from the
+// messages the buttons themselves use, so the tour follows any rename.
+const labels = () => ({
+  usb: t("transportUsb"),
+  network: t("transportNetwork"),
+  connect: t("connect"),
+  read: t("readKeyConfigFromDevice"),
+  upload: t("uploadKeyConfigToDevice"),
+  wifi: t("configureWifi"),
+  fn: t("assignFnKey"),
+  tt: t("assignTTKey"),
+  add: t("addMacro"),
+  remove: t("removeEmptyMacro"),
+  export: t("exportConfig"),
+  signIn: t("cloud.signIn"),
+  firmware: t("firmwareInstall"),
+});
 
-// reset progress bar when tutorial is opened
+// driver.js renders the description as HTML.
+const htmlEscapes: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, (c) => htmlEscapes[c]);
+
+const buildSteps = (): DriveStep[] => {
+  const params = labels();
+  return stepDefs
+    .filter((s) => !s.element || document.querySelector(s.element))
+    .map(({ key, element }) => {
+      const count = (tm(`tutorial.steps.${key}.items`) as unknown[]).length;
+      const items = Array.from({ length: count }, (_, i) =>
+        escapeHtml(t(`tutorial.steps.${key}.items[${i}]`, params))
+      );
+      return {
+        element,
+        popover: {
+          title: t(`tutorial.steps.${key}.title`),
+          description: `<ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>`,
+        },
+      };
+    });
+};
+
+let tour: Driver | null = null;
+
+const start = async () => {
+  await nextTick();
+  tour?.destroy();
+  tour = driver({
+    steps: buildSteps(),
+    showProgress: true,
+    progressText: "{{current}} / {{total}}",
+    nextBtnText: t("tutorial.nav.next"),
+    prevBtnText: t("tutorial.nav.prev"),
+    doneBtnText: t("tutorial.finish"),
+    closeBtnLabel: t("tutorial.skip"),
+    popoverClass: "schnell-tour",
+    overlayOpacity: 0.8,
+    stagePadding: 8,
+    stageRadius: 8,
+    onDestroyed: () => {
+      tour = null;
+      // Seen once is enough; the header button replays it.
+      localStorage.setItem("showOnStart", "false");
+      emit("update:modelValue", false);
+    },
+  });
+  tour.drive();
+};
+
 watch(
   () => props.modelValue,
-  (newVal) => {
-    if (newVal) {
-      splide.value.splide.go(0);
-      updateProgress(0);
-    }
+  (open) => {
+    if (open && !tour) start();
+    else if (!open && tour) tour.destroy();
   }
 );
 
-const updateProgress = (newIndex: number) => {
-  const totalSlides = slides.length;
-  progressWidth.value = (newIndex / (totalSlides - 1)) * 100;
+onMounted(() => {
+  // First visit: wait a moment so the layout has settled before measuring.
+  if (props.modelValue) setTimeout(start, 300);
+});
 
-  if (splide.value.splide.index === totalSlides - 1) {
-    isLastSlide.value = true;
-  } else if (splide.value.splide.index === 0) {
-    isFirstSlide.value = true;
-  } else {
-    isLastSlide.value = false;
-    isFirstSlide.value = false;
-  }
-};
-
-const closeCarousel = () => {
-  emit("update:modelValue", false);
-  localStorage.setItem("showOnStart", showOnStart.value.toString());
-};
-
-const goToPrevSlide = () => {
-  if (splide.value) {
-    splide.value.splide.go("<");
-  }
-};
-
-const goToNextSlide = () => {
-  if (splide.value) {
-    splide.value.splide.go(">");
-  }
-};
+onBeforeUnmount(() => tour?.destroy());
 </script>
 
 <template>
-  <div class="slider-container">
-    <div class="overlay"></div>
-    <div class="splide-wrapper">
-      <Splide
-        ref="splide"
-        :options="{
-          autoHeight: true,
-          width: '800px',
-          speed: 500,
-          snap: true,
-          wheel: true,
-          releaseWheel: true,
-          waitForTransition: true,
-          pagination: false,
-          arrows: false,
-        }"
-        @splide:move="updateProgress($event.index)"
-        aria-label="Tutorial"
-      >
-        <SplideSlide v-for="(slide, index) in slides" :key="index">
-          <img :src="slide.src" :alt="slide.alt" class="rounded-lg" />
-        </SplideSlide>
-      </Splide>
-      <div class="slider-progress rounded-b-lg">
-        <div
-          class="slider-progress-bar"
-          :style="{ width: progressWidth + '%' }"
-        ></div>
-        <div class="flex mt-1">
-          <div class="flex items-center space-x-2">
-            <input
-              type="checkbox"
-              class="hidden peer"
-              v-model="showOnStart"
-              id="showOnStart"
-            />
-            <span
-              class="w-5 h-5 inline-block mr-2 border-2 border-stone-200 dark:border-stone-400 rounded-sm peer-checked:bg-lime-600 peer-checked:border-lime-600 cursor-pointer peer-checked:text-white"
-              @click="showOnStart = !showOnStart"
-            >
-              <check-icon v-show="showOnStart" :size="16" />
-            </span>
-            <label
-              for="showOnStart"
-              class="text-stone-200 dark:text-stone-400 cursor-pointer"
-            >
-              {{ $t("tutorial.showOnStart") }}
-            </label>
-          </div>
-          <div class="grow"></div>
-          <button
-            :disable="!isFirstSlide"
-            @click="goToPrevSlide"
-            class="w-24 btn border-2 border-stone-200 text-stone-200 dark:border-stone-400 dark:text-stone-400 flex justify-center items-center"
-            :class="isFirstSlide ? 'opacity-50' : ''"
-          >
-            <chevron-left-icon :size="24" />
-          </button>
-          <button
-            :disable="!isLastSlide"
-            @click="goToNextSlide"
-            class="w-24 btn border-2 border-stone-200 text-stone-200 dark:border-stone-400 dark:text-stone-400 flex justify-center items-center"
-            :class="isLastSlide ? 'opacity-50' : ''"
-          >
-            <chevron-right-icon :size="24" />
-          </button>
-          <button
-            @click="closeCarousel"
-            class="btn w-48 btn-export flex justify-center items-center"
-          >
-            <fast-forward-icon v-show="!isLastSlide" :size="24" class="mr-2" />
-            <check-icon v-show="isLastSlide" :size="24" class="mr-2" />
-            {{ isLastSlide ? $t("tutorial.finish") : $t("tutorial.skip") }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <!-- Rendered by driver.js on top of the page. -->
+  <span hidden></span>
 </template>
 
-<style lang="scss" scoped>
-.slider-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100vw;
-  height: 100vh;
-  z-index: 10;
+<style lang="scss">
+// Ring the highlighted control so it stands out on the dark theme too.
+.driver-active .driver-active-element {
+  outline: 2px solid #84cc16; // lime-500
+  outline-offset: 6px;
+  border-radius: 6px;
 }
 
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  content: "";
-  background-color: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(5px);
+.driver-popover.schnell-tour {
+  max-width: 420px;
+
+  .driver-popover-title {
+    font-size: 1.125rem;
+    padding-right: 1.25rem; // clear the close button
+  }
+
+  .driver-popover-description ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-top: 0.25rem;
+
+    li + li {
+      margin-top: 0.375rem;
+    }
+  }
+
+  .driver-popover-navigation-btns button {
+    text-shadow: none;
+  }
 }
 
-.splide-wrapper {
-  position: relative;
-  z-index: 10;
-  padding-bottom: 0rem; // Add padding to the bottom
-  min-width: 640px;
-  min-height: 480px;
-}
+.dark .driver-popover.schnell-tour {
+  background-color: #292524; // stone-800
+  color: #f5f5f4; // stone-100
 
-.slider-progress {
-  @apply bg-stone-600 absolute;
-  height: 0.2rem;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-}
+  .driver-popover-title,
+  .driver-popover-description {
+    color: inherit;
+  }
 
-.slider-progress-bar {
-  @apply bg-lime-500;
-  height: 100%;
-  transition: width 400ms ease;
-  width: 0%; // Set initial width to 0%
+  .driver-popover-progress-text,
+  .driver-popover-close-btn {
+    color: #a8a29e; // stone-400
+  }
+
+  .driver-popover-navigation-btns button {
+    background-color: #44403c; // stone-700
+    border-color: #57534e; // stone-600
+    color: #f5f5f4;
+  }
+
+  // The arrow is drawn with borders in the popover's colour.
+  .driver-popover-arrow-side-left.driver-popover-arrow {
+    border-left-color: #292524;
+  }
+  .driver-popover-arrow-side-right.driver-popover-arrow {
+    border-right-color: #292524;
+  }
+  .driver-popover-arrow-side-top.driver-popover-arrow {
+    border-top-color: #292524;
+  }
+  .driver-popover-arrow-side-bottom.driver-popover-arrow {
+    border-bottom-color: #292524;
+  }
 }
 </style>

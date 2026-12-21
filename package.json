@@ -8,9 +8,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@splidejs/vue-splide": "^0.6.12",
     "@supabase/supabase-js": "^2.110.0",
     "axios": "^1.4.0",
+    "driver.js": "^1.14.0",
     "esp-web-tools": "^10.0.1",
     "flowbite": "^1.6.0",
     "vue": "^3.2.37",

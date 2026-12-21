@@ -172,7 +172,7 @@ initializeLayout();
 </script>
 
 <template>
-  <div>
+  <div data-tour="macros">
     <div class="flex mb-2">
       <button class="btn btn-install flex" @click="addMacro">
         <plus-icon :size="18" class="self-center mr-2" />

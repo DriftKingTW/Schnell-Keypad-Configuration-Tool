@@ -917,7 +917,7 @@ initializeLayout();
         <!-- Right: preferences + account -->
         <div class="flex items-center gap-2">
           <!-- Firmware dropdown: version + old versions + install -->
-          <div class="relative">
+          <div class="relative" data-tour="firmware">
             <button
               class="btn btn-install flex items-center"
               @click="showFirmwareMenu = !showFirmwareMenu"
@@ -982,6 +982,7 @@ initializeLayout();
           <!-- Cloud saved configurations (Supabase) -->
           <button
             v-if="isSupabaseEnabled"
+            data-tour="cloud"
             class="btn btn-export flex items-center"
             :title="$t('cloud.title')"
             @click="openCloudModal"
@@ -991,7 +992,7 @@ initializeLayout();
           </button>
 
           <!-- Export config (copy / download) -->
-          <div class="relative">
+          <div class="relative" data-tour="export">
             <button
               class="btn btn-export flex items-center"
               @click="showExportMenu = !showExportMenu"
@@ -1036,6 +1037,7 @@ initializeLayout();
 
           <!-- Tutorial (icon button, matching the dark-mode button) -->
           <button
+            data-tour="replay"
             class="btn flex"
             :title="$t('tutorial.buttonShow')"
             @click="showTutorial = !showTutorial"
@@ -1095,17 +1097,8 @@ initializeLayout();
       </div>
     </div>
 
-    <!-- Tutorial -->
-    <transition
-      enter-active-class="duration-300 ease-out"
-      enter-from-class="transform opacity-0"
-      enter-to-class="opacity-100"
-      leave-active-class="duration-200 ease-in"
-      leave-from-class="opacity-100"
-      leave-to-class="transform opacity-0"
-    >
-      <main-tutorial v-show="showTutorial" v-model="showTutorial" />
-    </transition>
+    <!-- Tutorial: a guided tour over the page itself -->
+    <main-tutorial v-model="showTutorial" />
 
     <DeviceConnection
       :configString="configToSerialData"

@@ -387,6 +387,7 @@ onMounted(() => checkNetwork(true));
   <div class="flex flex-col items-center gap-3">
     <!-- Transport switch -->
     <div
+      data-tour="transport"
       class="inline-flex rounded-md overflow-hidden border border-stone-300 dark:border-stone-600 text-sm"
     >
       <button
@@ -420,6 +421,7 @@ onMounted(() => checkNetwork(true));
     <!-- Connection controls (before connect) -->
     <div
       v-if="!connected"
+      data-tour="connect"
       class="flex items-center flex-wrap justify-center gap-3"
     >
       <template v-if="transport === 'usb'">
@@ -447,7 +449,11 @@ onMounted(() => checkNetwork(true));
     </div>
 
     <!-- Actions (after connect) -->
-    <div v-else class="flex items-center flex-wrap justify-center gap-3">
+    <div
+      v-else
+      data-tour="connect"
+      class="flex items-center flex-wrap justify-center gap-3"
+    >
       <!-- Status -->
       <span
         class="flex items-center text-sm text-stone-600 dark:text-stone-300"
