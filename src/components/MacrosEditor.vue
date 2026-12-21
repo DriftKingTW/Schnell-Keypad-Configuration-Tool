@@ -2,7 +2,7 @@
 import { ref, reactive, computed } from "vue";
 import draggable from "vuedraggable";
 
-import "vue3-json-viewer/dist/index.css";
+import "vue3-json-viewer/dist/vue3-json-viewer.css";
 
 import PlusIcon from "icons/Plus.vue";
 import MenuRightIcon from "icons/MenuRight.vue";

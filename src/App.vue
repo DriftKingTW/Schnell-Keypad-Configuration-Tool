@@ -11,7 +11,7 @@ import {
 import { useI18n } from "vue-i18n";
 import "esp-web-tools/dist/web/install-button";
 
-import "vue3-json-viewer/dist/index.css";
+import "vue3-json-viewer/dist/vue3-json-viewer.css";
 import CheckIcon from "icons/Check.vue";
 import CloseIcon from "icons/Close.vue";
 import TrayArrowDownIcon from "icons/TrayArrowDown.vue";
