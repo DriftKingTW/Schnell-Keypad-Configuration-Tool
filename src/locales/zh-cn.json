@@ -35,8 +35,85 @@
   "tutorial": {
     "skip": "跳过",
     "finish": "开始使用",
-    "showOnStart": "启动时显示",
-    "buttonShow": "使用教程"
+    "buttonShow": "使用教程",
+    "nav": {
+      "next": "下一步",
+      "prev": "上一步"
+    },
+    "steps": {
+      "welcome": {
+        "title": "欢迎使用 Schnell 32 设置工具",
+        "items": [
+          "这段导览会带你认识各项功能的位置，随时可以按 Esc 或 × 离开。",
+          "建议优先用 USB 设置键盘，键盘无需进入 WiFi 模式。"
+        ]
+      },
+      "transport": {
+        "title": "选择连接方式",
+        "items": [
+          "「{usb}」（推荐）：用 USB 数据线连接键盘和电脑。",
+          "「{network}」（可选）：长按系统键 3 让键盘进入 WiFi 模式后，通过 http://schnell.local 连接。"
+        ]
+      },
+      "connect": {
+        "title": "连接键盘",
+        "items": [
+          "点击「{connect}」，再在浏览器窗口中选择键盘。",
+          "连接后，「{read}」会把键盘当前的设置载入编辑器，「{upload}」则把编辑好的设置写入键盘，键盘屏幕显示「Config Updated!」即完成。",
+          "用 USB 连接时，「{wifi}」可以扫描附近的 2.4GHz 网络，并把账号密码保存到键盘（可选）。"
+        ]
+      },
+      "keys": {
+        "title": "键位设置",
+        "items": [
+          "点击按键选中（显示黄色），再在你的键盘上按下想设置的键。",
+          "在按键上点击右键可以修改名称（会显示在键盘屏幕上）或指定宏。",
+          "点击旋钮可设置左旋、按下、右旋。"
+        ]
+      },
+      "layout": {
+        "title": "布局与特殊键",
+        "items": [
+          "在这里命名当前布局，并切换不同布局。",
+          "「{fn}」：系统功能保留使用。",
+          "「{tt}」：按住时临时切换到目标布局，连按两下则停留在该布局。"
+        ]
+      },
+      "macros": {
+        "title": "宏设置",
+        "items": [
+          "「{add}」新建宏，拖动左侧把手可调整顺序，「{remove}」可清除未使用的宏。",
+          "Key Strokes 为组合键：按键需逐一分开按下，最多六个键。String 为输入字符串，String w/ Enter 则在输入字符串后自动按下 Enter。",
+          "给宏取好名称后，在按键上点击右键即可指定。"
+        ]
+      },
+      "export": {
+        "title": "备份配置",
+        "items": [
+          "编辑内容会自动保存在这个浏览器中。",
+          "「{export}」：复制或下载 JSON 配置文件。把 keyconfig.json 拖到页面上即可重新载入。"
+        ]
+      },
+      "cloud": {
+        "title": "云端配置",
+        "items": [
+          "「{signIn}」：使用 Google 登录，就能把设置保存到云端，换电脑也能直接载入。"
+        ]
+      },
+      "firmware": {
+        "title": "固件",
+        "items": [
+          "可以直接在浏览器安装 Stable 稳定版或 Beta 测试版固件。",
+          "安装固件会重置键盘上的键位、宏和 WiFi 设置，请先保存配置，安装后再上传回键盘。"
+        ]
+      },
+      "replay": {
+        "title": "想再看一次？",
+        "items": [
+          "随时点击这里重新观看这段导览。"
+        ]
+      }
+    }
   },
   "uploadKeyConfigToDevice": "上传设置文件到装置",
   "rotaryEncoderEditorTitle": "旋钮编辑",

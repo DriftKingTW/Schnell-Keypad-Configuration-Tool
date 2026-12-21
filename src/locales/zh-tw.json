@@ -35,8 +35,85 @@
   "tutorial": {
     "skip": "跳過",
     "finish": "開始使用",
-    "showOnStart": "啟動時顯示",
-    "buttonShow": "使用說明"
+    "buttonShow": "使用說明",
+    "nav": {
+      "next": "下一步",
+      "prev": "上一步"
+    },
+    "steps": {
+      "welcome": {
+        "title": "歡迎使用 Schnell 32 設定工具",
+        "items": [
+          "這段導覽會帶你認識各項功能的位置，隨時可以按 Esc 或 × 離開。",
+          "建議優先用 USB 設定鍵盤，鍵盤不需要進入 WiFi 模式。"
+        ]
+      },
+      "transport": {
+        "title": "選擇連線方式",
+        "items": [
+          "「{usb}」（推薦）：用 USB 傳輸線連接鍵盤和電腦。",
+          "「{network}」（選用）：長按系統鍵 3 讓鍵盤進入 WiFi 模式後，透過 http://schnell.local 連線。"
+        ]
+      },
+      "connect": {
+        "title": "連接鍵盤",
+        "items": [
+          "點擊「{connect}」，再在瀏覽器視窗中選擇鍵盤。",
+          "連線後，「{read}」會把鍵盤目前的設定載入編輯器，「{upload}」則把編輯好的設定寫入鍵盤，鍵盤螢幕顯示「Config Updated!」即完成。",
+          "用 USB 連線時，「{wifi}」可以掃描附近的 2.4GHz 網路，並把帳號密碼存進鍵盤（選用）。"
+        ]
+      },
+      "keys": {
+        "title": "鍵位設定",
+        "items": [
+          "點擊按鍵選取（顯示黃色），再在你的鍵盤上按下想設定的鍵。",
+          "在按鍵上按右鍵可以修改名稱（會顯示在鍵盤螢幕上）或指定巨集。",
+          "點擊旋鈕可設定左旋、按下、右旋。"
+        ]
+      },
+      "layout": {
+        "title": "佈局與特殊鍵",
+        "items": [
+          "在這裡命名目前的佈局，並切換不同佈局。",
+          "「{fn}」：系統功能保留使用。",
+          "「{tt}」：按住時暫時切換到目標佈局，連按兩下則停留在該佈局。"
+        ]
+      },
+      "macros": {
+        "title": "巨集設定",
+        "items": [
+          "「{add}」建立巨集，拖曳左側把手可調整順序，「{remove}」可清掉沒用到的巨集。",
+          "Key Strokes 為組合鍵：按鍵需分開逐一按下，最多六個鍵。String 為輸入字串，String w/ Enter 則在輸入字串後自動按下 Enter。",
+          "幫巨集取好名稱後，在按鍵上按右鍵即可指定。"
+        ]
+      },
+      "export": {
+        "title": "備份設定",
+        "items": [
+          "編輯內容會自動儲存在這個瀏覽器中。",
+          "「{export}」：複製或下載 JSON 設定檔。把 keyconfig.json 拖曳到頁面上即可重新載入。"
+        ]
+      },
+      "cloud": {
+        "title": "雲端設定",
+        "items": [
+          "「{signIn}」：使用 Google 登入，就能把設定存到雲端，換電腦也能直接載入。"
+        ]
+      },
+      "firmware": {
+        "title": "韌體",
+        "items": [
+          "可以直接在瀏覽器安裝 Stable 穩定版或 Beta 測試版韌體。",
+          "安裝韌體會把鍵盤上的鍵位、巨集和 WiFi 設定重設，請先儲存設定，安裝後再上傳回鍵盤。"
+        ]
+      },
+      "replay": {
+        "title": "想再看一次？",
+        "items": [
+          "隨時點這裡重新觀看這段導覽。"
+        ]
+      }
+    }
   },
   "uploadKeyConfigToDevice": "上傳設定檔到裝置",
   "rotaryEncoderEditorTitle": "旋鈕編輯",

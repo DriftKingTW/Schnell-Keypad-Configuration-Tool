@@ -35,8 +35,85 @@
   "tutorial": {
     "skip": "Skip",
     "finish": "Get Started",
-    "showOnStart": "Show on start",
-    "buttonShow": "Show Tutorial"
+    "buttonShow": "Show Tutorial",
+    "nav": {
+      "next": "Next",
+      "prev": "Back"
+    },
+    "steps": {
+      "welcome": {
+        "title": "Welcome to the Schnell 32 configuration tool",
+        "items": [
+          "This short tour shows where everything is. Press Esc or the × to leave it at any time.",
+          "We recommend configuring the keypad over USB: the keypad does not need to be in WiFi mode."
+        ]
+      },
+      "transport": {
+        "title": "Choose how to connect",
+        "items": [
+          "{usb} (recommended): plug the keypad into this computer with a USB data cable.",
+          "{network} (optional): long-press System Key 3 to put the keypad in WiFi mode, then connect at http://schnell.local."
+        ]
+      },
+      "connect": {
+        "title": "Connect to the keypad",
+        "items": [
+          "Click {connect}, then pick the keypad in the browser dialog.",
+          "Once connected, {read} loads the settings on the keypad into the editor, and {upload} writes your edits to the keypad. Its screen shows \"Config Updated!\" when it is done.",
+          "Over USB, {wifi} scans for nearby 2.4GHz networks and saves one to the keypad (optional)."
+        ]
+      },
+      "keys": {
+        "title": "Edit keys",
+        "items": [
+          "Click a key to select it (it turns yellow), then press the key you want on your own keyboard.",
+          "Right-click a key to rename it (the name shows on the keypad screen) or to assign a macro.",
+          "Click the knob to set turn left, press and turn right."
+        ]
+      },
+      "layout": {
+        "title": "Layouts and special keys",
+        "items": [
+          "Name the current layout and switch between layouts here.",
+          "{fn}: reserved for system functions.",
+          "{tt}: hold to switch to the target layout for a moment, double-tap to stay on it."
+        ]
+      },
+      "macros": {
+        "title": "Macros",
+        "items": [
+          "{add} creates a macro, dragging the handle on the left reorders them, and {remove} clears the unused ones.",
+          "Key Strokes sends a key combination: press the keys one at a time, up to six. String types text, and String w/ Enter types text and then presses Enter.",
+          "Give the macro a name, then right-click a key to assign it."
+        ]
+      },
+      "export": {
+        "title": "Back up your configuration",
+        "items": [
+          "Your edits are saved in this browser automatically.",
+          "{export}: copy or download the configuration as JSON. Drop a keyconfig.json onto the page to load it again."
+        ]
+      },
+      "cloud": {
+        "title": "Cloud configurations",
+        "items": [
+          "{signIn}: sign in with Google to keep configurations in the cloud and load them on any computer."
+        ]
+      },
+      "firmware": {
+        "title": "Firmware",
+        "items": [
+          "Install Stable or Beta firmware from the browser.",
+          "Installing firmware resets the keys, macros and WiFi on the keypad. Save your configuration first and upload it again afterwards."
+        ]
+      },
+      "replay": {
+        "title": "See this again",
+        "items": [
+          "Click here to replay this tour at any time."
+        ]
+      }
+    }
   },
   "uploadKeyConfigToDevice": "Upload Configuration to Device",
   "rotaryEncoderEditorTitle": "Rotary Encoder Editor",
