@@ -129,6 +129,9 @@ const defaultCoordinate: Coordinate = readonly({
 // Reactive data
 let layout: Key[][] = reactive([]);
 let currentKeyLocation: Coordinate = reactive({ ...defaultCoordinate });
+const hasActiveKey = computed(() =>
+  layout.some((row) => row.some((k) => k.active))
+);
 let currentLayoutIndex = ref(0);
 let outputJsonString = ref("");
 let configJsonArray: ConfigJSONArray = reactive([]);
@@ -370,11 +373,7 @@ const toggleActive = (row: number, col: number) => {
  */
 const updateKey = (e: any) => {
   // Do nothing if there's no key activated
-  if (
-    !validateKeyLocation() ||
-    !layout[currentKeyLocation.row][currentKeyLocation.col].active
-  )
-    return;
+  if (!validateKeyLocation()) return;
 
   const specialKeyCode = getSpecialKeyCode(e.code);
 
@@ -558,15 +557,12 @@ const resetKey = () => {
 };
 
 /**
- * Validate if there's any key active via key location data
+ * Validate if there's any key active. The location alone does not tell: it
+ * stays when the key is unselected or another layout is shown
  *
  */
-const validateKeyLocation = () => {
-  if (currentKeyLocation.row === -1 || currentKeyLocation.col === -1) {
-    return false;
-  }
-  return true;
-};
+const validateKeyLocation = () =>
+  !!layout[currentKeyLocation.row]?.[currentKeyLocation.col]?.active;
 
 /**
  * Update JSON configuration data
@@ -1183,6 +1179,7 @@ initializeLayout();
                 type="button"
                 name="assign_tt_key"
                 class="btn sm:ml-auto"
+                :disabled="!hasActiveKey"
                 @click="assignTTKey"
               >
                 <swap-horizontal-icon :size="18" />
