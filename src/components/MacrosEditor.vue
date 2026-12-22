@@ -120,6 +120,25 @@ const macroId = (macro: Macro) => {
   return ids.get(raw)!;
 };
 
+let orderBefore: number[] = [];
+
+const onDragStart = () => {
+  isDragging.value = true;
+  resetActiveMacro();
+  orderBefore = macros.map(macroId);
+};
+
+const onDragEnd = () => {
+  isDragging.value = false;
+  updateOuputData();
+  // The keys follow their macro to its new place.
+  const order = macros.map(macroId);
+  emit(
+    "renumber",
+    orderBefore.map((id) => order.indexOf(id))
+  );
+};
+
 /**
  * Toggle current active macro (for key strokes input)
  *
@@ -203,11 +222,8 @@ initializeLayout();
         class="flex flex-col gap-2.5"
         handle=".handle"
         :item-key="macroId"
-        @start="isDragging = true"
-        @end="
-          isDragging = false;
-          updateOuputData();
-        "
+        @start="onDragStart"
+        @end="onDragEnd"
       >
         <template #item="{ element: macro, index }">
           <div class="flex flex-col gap-2 rounded-panel bg-surface-subtle p-3">
