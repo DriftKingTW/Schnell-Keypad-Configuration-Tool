@@ -27,7 +27,11 @@ import EmailIcon from "icons/Email.vue";
 import BookOpenVariantIcon from "icons/BookOpenVariant.vue";
 
 import MacrosEditor from "@/components/MacrosEditor.vue";
+import KeypadColors from "@/components/KeypadColors.vue";
+import KeypadParts from "@/components/KeypadParts.vue";
 import RotaryEncoderEditor from "@/components/RotaryEncoderEditor.vue";
+import { useKeypadColors } from "@/composables/useKeypadColors";
+import { placeStyle, type Place } from "@/utils/keypadPlace";
 import Tooltip from "@/components/Tooltip.vue";
 import MainTutorial from "@/components/MainTutorial.vue";
 import AppMenu from "@/components/AppMenu.vue";
@@ -42,6 +46,7 @@ import {
 import { useStore } from "vuex";
 import { key } from "./store";
 import ToggleCheckbox from "@/components/ToggleCheckbox.vue";
+import TTHelp from "@/components/TTHelp.vue";
 import DeviceConnection from "./components/DeviceConnection.vue";
 import CloudConfigModal from "@/components/CloudConfigModal.vue";
 import CheckCircleIcon from "icons/CheckCircle.vue";
@@ -65,25 +70,11 @@ type Coordinate = {
   col: number;
 };
 
-interface KeyboardLayout extends Coordinate {
-  size: KeySize;
-}
-
-type KeySize =
-  | "1u"
-  | "w-1.25u"
-  | "w-1.5u"
-  | "w-2u"
-  | "h-1.25u"
-  | "h-1.5u"
-  | "h-2u"
-  | "rotary";
+interface KeyPlace extends Coordinate, Place {}
 
 type Key = {
   keyStroke: number;
   keyInfo: string;
-  keySize: KeySize;
-  dummy: boolean;
   active: boolean;
 };
 
@@ -98,34 +89,35 @@ type ConfigJSONArray = ConfigJSONObject[];
 // User defined keyboard parameters
 const ROWS = 5;
 const COLS = 7;
-const DUMMY_KEYS: Coordinate[] = [
-  { row: 2, col: 6 },
-  { row: 0, col: 6 },
-  { row: 4, col: 5 },
-];
-const KEYBOARD_LAYOUT: KeyboardLayout[] = [
-  { row: 0, col: 0, size: "w-1.5u" },
-  { row: 1, col: 0, size: "w-1.5u" },
-  { row: 2, col: 0, size: "w-1.5u" },
-  { row: 3, col: 0, size: "w-1.5u" },
-  { row: 1, col: 6, size: "h-2u" },
-  { row: 3, col: 6, size: "h-2u" },
-  { row: 4, col: 0, size: "w-1.25u" },
-  { row: 4, col: 1, size: "w-1.25u" },
-  { row: 4, col: 2, size: "w-1.25u" },
-  { row: 4, col: 3, size: "w-1.25u" },
-  { row: 4, col: 4, size: "w-1.5u" },
-  { row: 4, col: 6, size: "rotary" },
-];
-
 const RE_LIST = [{ row: 4, col: 6 }];
+
+// Measured from the real keypad. The columns are staggered; the matrix has no
+// key at (0, 6), (2, 6) and (4, 5).
+const COLUMN_TOPS = [0.37, 0.37, 0.12, 0, 0.12, 0.25];
+const KEYBOARD_LAYOUT: KeyPlace[] = [
+  ...[0, 1, 2, 3].flatMap((row) =>
+    COLUMN_TOPS.map((top, col) => ({
+      row,
+      col,
+      x: col === 0 ? 0 : col + 0.5,
+      y: row + top,
+      w: col === 0 ? 1.5 : 1,
+    }))
+  ),
+  { row: 1, col: 6, x: 6.5, y: 0.25, h: 2 },
+  { row: 3, col: 6, x: 6.5, y: 2.25, h: 2 },
+  { row: 4, col: 0, x: 0, y: 4.52 },
+  { row: 4, col: 1, x: 1, y: 4.52 },
+  { row: 4, col: 2, x: 2.15, y: 4.58, tilt: -10 },
+  { row: 4, col: 3, x: 3.13, y: 4.38, w: 1.25, tilt: -10 },
+  { row: 4, col: 4, x: 4.52, y: 4.28, w: 1.5 },
+  { row: 4, col: 6, x: 6.12, y: 4.32, w: 1.38, h: 1.38 },
+];
 
 // Default objects
 const defaultKey: Key = readonly({
   keyStroke: 0,
   keyInfo: " ",
-  keySize: "1u",
-  dummy: false,
   active: false,
 });
 
@@ -137,6 +129,9 @@ const defaultCoordinate: Coordinate = readonly({
 // Reactive data
 let layout: Key[][] = reactive([]);
 let currentKeyLocation: Coordinate = reactive({ ...defaultCoordinate });
+const hasActiveKey = computed(() =>
+  layout.some((row) => row.some((k) => k.active))
+);
 let currentLayoutIndex = ref(0);
 let outputJsonString = ref("");
 let configJsonArray: ConfigJSONArray = reactive([]);
@@ -157,6 +152,8 @@ let showTutorial = ref(false);
 let macroIndex = ref(-1);
 let ttLayoutIndex = ref(1);
 let isGlobalTTKey = ref(false);
+const ttLayoutTitle = (index: number) =>
+  configJsonArray[index] ? configJsonArray[index].title : "No Layout";
 // Holds the path segment under public/firmware (e.g. "stable", "beta" or a
 // version tag like "v1.0.1"), which maps directly to a manifest folder.
 let firmwareVersion = ref("stable");
@@ -166,6 +163,20 @@ type FirmwareIndex = {
   beta: { latest: string };
 };
 const firmwareIndex = ref<FirmwareIndex | null>(null);
+
+const { capClass, wholeKeypad } = useKeypadColors();
+
+const isKnob = ({ row, col }: Coordinate) =>
+  RE_LIST.some((knob) => knob.row === row && knob.col === col);
+
+// The keys to draw, each with its place and what is assigned to it.
+const boardKeys = computed(() =>
+  KEYBOARD_LAYOUT.map((place) => ({
+    ...place,
+    key: layout[place.row][place.col],
+    style: placeStyle(place),
+  }))
+);
 
 const macros: any = reactive([]);
 const macroComponentKey = ref(0);
@@ -329,16 +340,6 @@ const initializeLayout = (reset: boolean = false) => {
   updateOutputData();
 
   rotaryEncoderComponentKey.value++;
-
-  // Configure dummy keys
-  DUMMY_KEYS.forEach((key) => {
-    layout[key.row][key.col].dummy = true;
-  });
-
-  // Configure dummy keys
-  KEYBOARD_LAYOUT.forEach((key) => {
-    layout[key.row][key.col].keySize = key.size;
-  });
 };
 
 /**
@@ -356,10 +357,7 @@ const selectLayout = (index: number) => {
  */
 const toggleActive = (row: number, col: number) => {
   if (resetKeyMode.value) {
-    const newKey: Key = { ...defaultKey };
-    newKey.keySize = layout[row][col].keySize;
-    newKey.dummy = layout[row][col].dummy;
-    layout[row][col] = newKey;
+    layout[row][col] = { ...defaultKey };
     resetKeyMode.value = false;
     updateOutputData();
     return;
@@ -377,11 +375,7 @@ const toggleActive = (row: number, col: number) => {
  */
 const updateKey = (e: any) => {
   // Do nothing if there's no key activated
-  if (
-    !validateKeyLocation() ||
-    !layout[currentKeyLocation.row][currentKeyLocation.col].active
-  )
-    return;
+  if (!validateKeyLocation()) return;
 
   const specialKeyCode = getSpecialKeyCode(e.code);
 
@@ -484,11 +478,37 @@ const assignFnKey = () => {
 };
 
 /**
- * Assign FN key label to active key
+ * Make the active key a TT key, in the target layout too: the firmware only
+ * switches back if the key is a TT key there as well. There it leads back to
+ * this layout, so that a double-tap goes back and forth
  *
  */
 const assignTTKey = () => {
   if (!validateKeyLocation()) return;
+
+  // Empty layouts are left out when saving and those after them move up, so the
+  // target cannot come after one. It can be the first empty one: it gets a key.
+  const empty = Array.from(configJsonArray).findIndex(
+    (config, i) =>
+      i !== currentLayoutIndex.value && (!config || isLayoutEmpty(config))
+  );
+  const firstEmpty = empty === -1 ? configJsonArray.length : empty;
+  if (ttLayoutIndex.value > firstEmpty) {
+    store.commit("showToast", {
+      message: i18n.t("ttHelp.inOrder", { n: firstEmpty }),
+      type: "warning",
+    });
+    return;
+  }
+  const isNewLayout = !configJsonArray[ttLayoutIndex.value];
+  if (isNewLayout) {
+    configJsonArray[ttLayoutIndex.value] = {
+      title: "",
+      keymap: layout.map((row) => row.map(() => defaultKey.keyStroke)),
+      keyInfo: layout.map((row) => row.map(() => defaultKey.keyInfo)),
+    };
+  }
+
   layout[currentKeyLocation.row][
     currentKeyLocation.col
   ].keyInfo = `TT_${ttLayoutIndex.value}`;
@@ -502,9 +522,11 @@ const assignTTKey = () => {
   } else {
     configJsonArray[ttLayoutIndex.value].keyInfo[currentKeyLocation.row][
       currentKeyLocation.col
-    ] = `TT_${ttLayoutIndex.value}`;
+    ] = `TT_${currentLayoutIndex.value}`;
   }
 
+  // A new layout needs its knob entry too.
+  if (isNewLayout) updaterotaryEncoder(rotaryEncoder);
   updateOutputData();
   currentKeyLocation = { ...defaultCoordinate };
   resetKeysState();
@@ -538,15 +560,12 @@ const resetKey = () => {
 };
 
 /**
- * Validate if there's any key active via key location data
+ * Validate if there's any key active. The location alone does not tell: it
+ * stays when the key is unselected or another layout is shown
  *
  */
-const validateKeyLocation = () => {
-  if (currentKeyLocation.row === -1 || currentKeyLocation.col === -1) {
-    return false;
-  }
-  return true;
-};
+const validateKeyLocation = () =>
+  !!layout[currentKeyLocation.row]?.[currentKeyLocation.col]?.active;
 
 /**
  * Update JSON configuration data
@@ -1037,7 +1056,9 @@ initializeLayout();
     <main
       class="flex w-full max-w-[1280px] flex-1 flex-col gap-4 px-4 pb-6 pt-5 sm:px-6 sm:pt-6"
     >
-      <header class="flex flex-wrap items-center justify-between gap-3">
+      <!-- In line with what is inside the cards: at their edge it would stick out
+           past the round corners above and below. -->
+      <header class="flex flex-wrap items-center justify-between gap-3 px-5">
         <h1
           class="text-[34px] font-bold leading-tight tracking-tight sm:text-3xl"
         >
@@ -1100,6 +1121,7 @@ initializeLayout();
                 type="button"
                 name="assign_fn_key"
                 class="btn"
+                :disabled="!hasActiveKey"
                 @click="assignFnKey"
               >
                 <function-icon :size="18" />
@@ -1127,27 +1149,51 @@ initializeLayout();
             </div>
 
             <div
-              class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-panel bg-surface-subtle p-3"
+              class="relative flex flex-wrap items-center gap-x-3 gap-y-2 rounded-panel bg-surface-subtle p-3"
             >
-              <label
+              <div
                 class="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center"
               >
-                <span class="field-label whitespace-nowrap">
-                  {{ $t("ttLayout") }}
+                <span class="flex items-center gap-1">
+                  <label for="tt-layout" class="field-label whitespace-nowrap">
+                    {{ $t("ttLayout") }}
+                  </label>
+                  <TTHelp />
                 </span>
-                <select
-                  v-model="ttLayoutIndex"
-                  name="set_tt_layout"
-                  class="field w-full min-w-0 truncate sm:w-52"
-                >
-                  <option v-for="(_, i) in 10" :key="i" :value="i">
-                    {{ $t("layout") }} {{ i }} :
-                    {{
-                      configJsonArray[i] ? configJsonArray[i].title : "No Layout"
-                    }}
-                  </option>
-                </select>
-              </label>
+                <!-- An option holds only text: what is chosen is drawn over the
+                     select, whose own text is transparent. -->
+                <span class="relative block w-full min-w-0 sm:w-52">
+                  <select
+                    id="tt-layout"
+                    v-model="ttLayoutIndex"
+                    name="set_tt_layout"
+                    class="field w-full !text-transparent"
+                  >
+                    <option
+                      v-for="(_, i) in 10"
+                      :key="i"
+                      :value="i"
+                      class="bg-surface text-ink"
+                    >
+                      {{ $t("layout") }} {{ i }} : {{ ttLayoutTitle(i) }}
+                    </option>
+                  </select>
+                  <span
+                    class="pointer-events-none absolute inset-0 flex items-center gap-2 pl-2 pr-9 text-sm"
+                    aria-hidden="true"
+                    data-testid="tt-target"
+                  >
+                    <span
+                      class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-fill text-xs font-semibold tabular-nums"
+                    >
+                      {{ ttLayoutIndex }}
+                    </span>
+                    <span class="truncate">
+                      {{ ttLayoutTitle(ttLayoutIndex) }}
+                    </span>
+                  </span>
+                </span>
+              </div>
               <ToggleCheckbox
                 v-model="isGlobalTTKey"
                 :label="$t('isGlobalTTKey')"
@@ -1157,6 +1203,7 @@ initializeLayout();
                 type="button"
                 name="assign_tt_key"
                 class="btn sm:ml-auto"
+                :disabled="!hasActiveKey"
                 @click="assignTTKey"
               >
                 <swap-horizontal-icon :size="18" />
@@ -1170,55 +1217,27 @@ initializeLayout();
                  Space and Enter that are being assigned to them. -->
             <div
               id="keymap"
-              class="keypad"
+              class="keypad keypad-board"
+              :class="{ 'keypad-whole': wholeKeypad }"
               tabindex="0"
               @keydown="updateKey($event)"
             >
-              <div v-for="(_, row) in layout" :key="row" class="key-row">
-                <template v-for="(key, col) in layout[row]" :key="col">
-                  <span
-                    v-if="!key.dummy && key.keySize !== 'rotary'"
-                    class="key-btn"
-                    :class="{
-                      'key-btn-active': key.active,
-                      'key-w-1-25u': key.keySize === 'w-1.25u',
-                      'key-w-1-5u': key.keySize === 'w-1.5u',
-                      'key-w-2u': key.keySize === 'w-2u',
-                      'key-h-1-25u': key.keySize === 'h-1.25u',
-                      'key-h-1-5u': key.keySize === 'h-1.5u',
-                      'key-h-2u': key.keySize === 'h-2u',
-                    }"
-                    @click="toggleActive(row, col)"
-                    @contextmenu="updateKeyInfo($event, row, col)"
-                  >
-                    <Tooltip
-                      :tooltip-text="
-                        checkSpecialKey(key.keyStroke) ||
-                        asciiToEventCode(key.keyStroke) ||
-                        '∅'
-                      "
-                      class="h-full"
-                    >
-                      <div class="key-label">
-                        <div class="truncate">
-                          {{ key.keyInfo === " " ? "∅" : key.keyInfo }}
-                        </div>
-                        <div
-                          class="key-sub"
-                          :class="checkSpecialFunctionKey(key.keyInfo).color"
-                        >
-                          {{
-                            checkSpecialFunctionKey(key.keyInfo).isSpecialKey
-                              ? checkSpecialFunctionKey(key.keyInfo)
-                                  .specialKeyText
-                              : key.keyStroke
-                          }}
-                        </div>
-                      </div>
-                    </Tooltip>
-                  </span>
+              <KeypadParts
+                v-if="wholeKeypad"
+                :layout-title="configJsonArray[currentLayoutIndex]?.title"
+              />
+              <template
+                v-for="{ row, col, key, style } in boardKeys"
+                :key="`${row}-${col}`"
+              >
+                <!-- Only the round knob takes the pointer: the status light is in
+                     the corner of its box. -->
+                <div
+                  v-if="isKnob({ row, col })"
+                  class="key-place pointer-events-none"
+                  :style="style"
+                >
                   <RotaryEncoderEditor
-                    v-else-if="!key.dummy && key.keySize === 'rotary'"
                     :key="rotaryEncoderComponentKey"
                     :configTitles="keyMapTitles"
                     :rotaryEncoder="rotaryEncoder"
@@ -1226,9 +1245,51 @@ initializeLayout();
                     :macros="combinedConfig.macros"
                     @update-rotary-encoder="updaterotaryEncoder"
                   />
-                </template>
-              </div>
+                </div>
+                <span
+                  v-else
+                  class="key-btn key-place"
+                  :class="[capClass(row, col), { 'key-btn-active': key.active }]"
+                  :style="style"
+                  @click="toggleActive(row, col)"
+                  @contextmenu="updateKeyInfo($event, row, col)"
+                >
+                  <Tooltip
+                    :tooltip-text="
+                      checkSpecialKey(key.keyStroke) ||
+                      asciiToEventCode(key.keyStroke) ||
+                      '∅'
+                    "
+                    class="h-full"
+                  >
+                    <div class="key-label">
+                      <div class="truncate">
+                        {{ key.keyInfo === " " ? "∅" : key.keyInfo }}
+                      </div>
+                      <div
+                        class="key-sub"
+                        :class="checkSpecialFunctionKey(key.keyInfo).color"
+                      >
+                        {{
+                          checkSpecialFunctionKey(key.keyInfo).isSpecialKey
+                            ? checkSpecialFunctionKey(key.keyInfo)
+                                .specialKeyText
+                            : key.keyStroke
+                        }}
+                      </div>
+                    </div>
+                  </Tooltip>
+                </span>
+              </template>
             </div>
+          </div>
+          <div class="mt-3 flex items-start justify-between gap-4">
+            <ToggleCheckbox
+              v-model="wholeKeypad"
+              :label="$t('wholeKeypad')"
+              class="h-9"
+            />
+            <KeypadColors class="min-w-0" />
           </div>
         </section>
 

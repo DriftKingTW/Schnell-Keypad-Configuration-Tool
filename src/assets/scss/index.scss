@@ -372,14 +372,61 @@
 
   // Shared by the main keypad (App.vue) and the knob editor. Every size is a
   // multiple of --u (one key), so the keypad scales as a whole: 4rem, or less
-  // where 8.5 keys (its widest row) would not fit the tray.
+  // where the knob editor's three keys would not fit the tray.
   .keypad {
-    --u: min(4rem, calc(100cqw / 8.5));
+    --u: min(4rem, calc(100cqw / 5));
     --gap: calc(var(--u) * 0.125);
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap);
     outline: none;
+  }
+
+  // The real keypad, 7.5 by 5.7 keys: each key is placed by itself (App.vue).
+  // --pitch is one key with its gap: 4.5rem, or less where the tray is narrow.
+  // --left and --top are the room for the case around the keys.
+  .keypad-board {
+    --cols: 7.5;
+    --rows: 5.7;
+    --left: 0;
+    --top: 0;
+    --pitch: min(4.5rem, calc(100cqw / var(--cols)));
+    --u: calc(var(--pitch) * 0.93);
+    --gap: calc(var(--pitch) * 0.07);
+    position: relative;
+    flex-shrink: 0;
+    width: calc(var(--pitch) * var(--cols) - var(--gap));
+    height: calc(var(--pitch) * var(--rows) - var(--gap));
+  }
+
+  // With the case and its parts (KeypadParts.vue).
+  .keypad-whole {
+    --cols: 8.45;
+    --rows: 7.48;
+    --left: 0.5;
+    --top: 1.45;
+    // The case is black in both themes: light tooltips, as in the dark theme.
+    --sk-ink: #f5f5f7;
+    --sk-canvas: #1c1c1e;
+  }
+
+  .keypad-board .key-place {
+    position: absolute;
+    top: calc((var(--y) + var(--top)) * var(--pitch));
+    left: calc((var(--x) + var(--left)) * var(--pitch));
+    width: calc(var(--w) * var(--pitch) - var(--gap));
+    height: calc(var(--h) * var(--pitch) - var(--gap));
+
+    // Its tooltip reaches over the other keys, and stays there until it has
+    // faded out (150ms): only then does the key go back down.
+    z-index: 0;
+    transition: 160ms var(--sk-ease-soft);
+    transition-property: background-color, border-color, color, transform,
+      z-index;
+    transition-duration: 160ms, 160ms, 160ms, 160ms, 0s;
+    transition-delay: 0s, 0s, 0s, 0s, 150ms;
+
+    &:hover {
+      z-index: 1;
+      transition-delay: 0s;
+    }
   }
 
   .key-row {
@@ -393,9 +440,9 @@
     width: var(--u);
     height: var(--u);
     cursor: pointer;
-    border: 1px solid var(--sk-key-edge);
+    border: 1px solid var(--key-edge, var(--sk-key-edge));
     border-radius: calc(var(--u) * 0.17);
-    background-color: var(--sk-key);
+    background-color: var(--key, var(--sk-key));
     box-shadow: var(--sk-key-shadow);
     font-size: clamp(0.5625rem, calc(var(--u) * 0.22), 0.875rem);
     font-weight: 500;
@@ -404,11 +451,98 @@
     transition-property: background-color, border-color, color, transform;
 
     &:hover {
-      background-color: var(--sk-key-hover);
+      background-color: var(--key-hover, var(--sk-key-hover));
     }
     &:active {
       transform: scale(0.96);
     }
+  }
+
+  // Keycaps in the colours of the real ones, the same in both themes. Their
+  // labels need ink that reads on the cap, whatever the theme: the values of
+  // the dark theme on black caps, of the light one on white caps.
+  .cap-black {
+    --key: #2c2c2e;
+    --key-hover: #39393c;
+    --key-edge: #48484a;
+    color: #f5f5f7;
+
+    .key-label {
+      --sk-ink-muted: #a1a1a6;
+      --sk-success: #34d399;
+      --sk-info: #7dd3fc;
+      --sk-warning: #fcd34d;
+    }
+  }
+
+  .cap-white {
+    --key: #ffffff;
+    --key-hover: #f0f0f4;
+    --key-edge: #d9d9e0;
+    color: #1c1c1e;
+
+    .key-label {
+      --sk-ink-muted: #6e6e73;
+      --sk-success: #047857;
+      --sk-info: #075985;
+      --sk-warning: #92400e;
+    }
+  }
+
+  // The knob: a flat disc with a lighter top.
+  .knob-face {
+    position: relative;
+    display: block;
+    border: 1px solid var(--knob-edge);
+    border-radius: 9999px;
+    background-color: var(--knob);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 16%;
+      border-radius: inherit;
+      background-color: var(--knob-top);
+    }
+  }
+
+  .knob-gold {
+    --knob: #d9a63a;
+    --knob-top: #e8bd5c;
+    --knob-edge: #b98a28;
+  }
+
+  .knob-black {
+    --knob: #2c2c2e;
+    --knob-top: #3d3d40;
+    --knob-edge: #6e6e73;
+  }
+
+  .knob-silver {
+    --knob: #c3c3c9;
+    --knob-top: #dcdce1;
+    --knob-edge: #a4a4ab;
+  }
+
+  // The keycap choices (KeypadColors.vue).
+  .cap-swatch {
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 1px solid #8e8e93;
+    border-radius: 0.3125rem;
+  }
+
+  .cap-swatch-black {
+    background-color: #2c2c2e;
+  }
+
+  .cap-swatch-white {
+    background-color: #ffffff;
+  }
+
+  .cap-swatch-mixed {
+    background: linear-gradient(#ffffff, #ffffff) center / 50% 50% no-repeat
+      #2c2c2e;
   }
 
   .keypad-tray {
@@ -448,30 +582,8 @@
     }
   }
 
-  .key-w-1-25u {
-    width: calc(var(--u) * 1.25);
-  }
-
   .key-w-1-5u {
     width: calc(var(--u) * 1.5);
-  }
-
-  .key-w-2u {
-    width: calc(var(--u) * 2 + var(--gap));
-  }
-
-  .key-h-1-25u {
-    height: calc(var(--u) * 1.25);
-  }
-
-  .key-h-1-5u {
-    height: calc(var(--u) * 1.5);
-  }
-
-  // Reaches up into the row above, where the matrix has a dummy key.
-  .key-h-2u {
-    height: calc(var(--u) * 2 + var(--gap));
-    margin-top: calc(-1 * (var(--u) + var(--gap)));
   }
 }
 

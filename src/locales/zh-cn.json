@@ -8,6 +8,62 @@
     "light": "浅色",
     "dark": "深色"
   },
+  "wholeKeypad": "完整键盘",
+  "parts": {
+    "screen": {
+      "name": "信息屏幕",
+      "use": "显示连接方式和当前的布局\n只能显示英文、数字和符号"
+    },
+    "system1": {
+      "name": "系统键 1",
+      "use": "短按：切换普通／仅显示键位模式\n长按：睡眠模式"
+    },
+    "system2": {
+      "name": "系统键 2",
+      "use": "短按：关闭屏幕显示\n长按：锁定模式"
+    },
+    "system3": {
+      "name": "系统键 3",
+      "use": "短按：切换蓝牙／有线模式\n长按：切换普通／WiFi 模式"
+    },
+    "light": {
+      "name": "状态指示灯",
+      "use": "蓝色闪烁：等待蓝牙连接\n绿色常亮：USB 已连接／充电中\n红色闪烁：电池即将耗尽"
+    },
+    "toggle": {
+      "name": "左右拨动开关",
+      "use": "左右拨动：切换布局\n单击：回到布局 0"
+    },
+    "battery": {
+      "name": "电池开关",
+      "use": "不接线使用时拨到 ON\n充电时也要拨到 ON"
+    },
+    "boot": {
+      "name": "Boot 按钮",
+      "use": "更新固件用：按住 Boot，再轻按 Reset"
+    },
+    "reset": {
+      "name": "Reset 按钮",
+      "use": "重新启动键盘"
+    },
+    "usb": {
+      "name": "USB-C",
+      "use": "连接、供电和充电"
+    }
+  },
+  "keypadColors": "键盘颜色",
+  "keycaps": "键帽",
+  "keycapColors": {
+    "mixed": "外黑内白",
+    "black": "全黑",
+    "white": "全白"
+  },
+  "knob": "旋钮",
+  "knobColors": {
+    "gold": "金色",
+    "black": "黑色",
+    "silver": "银色"
+  },
   "language": "语言",
   "close": "关闭",
   "layoutTitle": "布局名称",
@@ -38,6 +94,23 @@
   "exportCombinedJSONConfig": "导出 JSON 设置文件",
   "rotaryExtensionEditorTitle": "旋钮拓展板键位设置",
   "assignTTKey": "设置 TT 键",
+  "ttHelp": {
+    "title": "TT 键（Tap-Toggle）是什么？",
+    "hold": {
+      "name": "按住",
+      "use": "能够临时切换到目标布局，松开恢复原来的布局。"
+    },
+    "double": {
+      "name": "连按两下",
+      "use": "跳至目标布局。"
+    },
+    "how": "设置方式",
+    "step1": "在键盘图上点击一个键。",
+    "step2": "在「{target}」选择要切换到哪个布局。",
+    "step3": "点击「{assign}」。请注意此操作会将目标布局的同一个键也一起设成 TT 键。",
+    "global": "开启「{global}」会把每个布局的这个键都设成 TT 键，方便在任何布局中切换到指定布局。连按两下会停在指定布局，再按两下不会切回来，请用拨动开关切换。",
+    "inOrder": "布局要按顺序使用，请先选布局 {n}"
+  },
   "ttLayout": "选择目标 TT 布局",
   "isGlobalTTKey": "全局 TT",
   "version": "版本",
@@ -78,7 +151,8 @@
         "items": [
           "点击按键选中（显示绿色），再在你的键盘上按下想设置的键。",
           "在按键上点击右键可以修改名称（会显示在键盘屏幕上）或指定宏。",
-          "点击旋钮可设置左旋、按下、右旋。"
+          "点击旋钮可设置左旋、按下、右旋。",
+          "键盘下方的「{colors}」可以换成和你的 Schnell 一样的键帽与旋钮颜色。"
         ]
       },
       "layout": {

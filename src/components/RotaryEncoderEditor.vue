@@ -8,6 +8,9 @@ import { getSpecialKeyCode } from "./../utils/specialKeyHandler";
 
 import KeyInfoEditor from "@/components/KeyInfoEditor.vue";
 import Modal from "@/components/Modal.vue";
+import { KNOB_CLASS, useKeypadColors } from "@/composables/useKeypadColors";
+
+const { knob: knobColor } = useKeypadColors();
 
 type KeySize =
   | "1u"
@@ -303,7 +306,8 @@ initializeLayout();
 <template>
   <button
     type="button"
-    class="knob"
+    class="knob knob-face pointer-events-auto"
+    :class="KNOB_CLASS[knobColor]"
     :aria-label="$t('rotaryEncoderEditorTitle')"
     @click="showrotaryEncoderModal"
   ></button>
@@ -390,34 +394,17 @@ initializeLayout();
 </template>
 
 <style scoped lang="scss">
-// The knob on the keypad: round, with a dot as its indicator. The shared keycap
-// styles live in assets/scss/index.scss.
+// The knob on the keypad. Its colours (.knob-face) and the shared keycap styles
+// live in assets/scss/index.scss.
 .knob {
-  position: relative;
-  flex-shrink: 0;
-  width: calc(var(--u) * 1.25);
-  height: calc(var(--u) * 1.25);
-  border: 1px solid var(--sk-key-edge);
-  border-radius: 9999px;
-  background-color: var(--sk-key);
-  box-shadow: var(--sk-key-shadow);
+  width: 100%;
+  height: 100%;
 
   &:hover {
-    background-color: var(--sk-key-hover);
+    filter: brightness(1.06);
   }
   &:active {
     transform: scale(0.96);
-  }
-  &::before {
-    content: "";
-    position: absolute;
-    top: 12%;
-    left: 50%;
-    width: 18%;
-    height: 18%;
-    transform: translateX(-50%);
-    border-radius: 9999px;
-    background-color: var(--sk-line-strong);
   }
 }
 </style>

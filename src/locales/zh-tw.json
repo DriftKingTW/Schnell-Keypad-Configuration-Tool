@@ -8,6 +8,62 @@
     "light": "淺色",
     "dark": "深色"
   },
+  "wholeKeypad": "完整鍵盤",
+  "parts": {
+    "screen": {
+      "name": "資訊螢幕",
+      "use": "顯示連線方式和目前的佈局\n只能顯示英文、數字和符號"
+    },
+    "system1": {
+      "name": "系統鍵 1",
+      "use": "短按：切換一般／僅顯示鍵位模式\n長按：睡眠模式"
+    },
+    "system2": {
+      "name": "系統鍵 2",
+      "use": "短按：關閉螢幕顯示\n長按：鎖定模式"
+    },
+    "system3": {
+      "name": "系統鍵 3",
+      "use": "短按：切換藍牙／有線模式\n長按：切換一般／WiFi 模式"
+    },
+    "light": {
+      "name": "狀態指示燈",
+      "use": "藍色閃爍：等待藍牙連接\n綠色常亮：USB 已連接／充電中\n紅色閃爍：電池即將耗盡"
+    },
+    "toggle": {
+      "name": "左右撥動開關",
+      "use": "左右撥動：切換佈局\n單擊：回到佈局 0"
+    },
+    "battery": {
+      "name": "電池開關",
+      "use": "不接線使用時撥到 ON\n充電時也要撥到 ON"
+    },
+    "boot": {
+      "name": "Boot 按鈕",
+      "use": "更新韌體用：按住 Boot，再輕按 Reset"
+    },
+    "reset": {
+      "name": "Reset 按鈕",
+      "use": "重新啟動鍵盤"
+    },
+    "usb": {
+      "name": "USB-C",
+      "use": "連線、供電和充電"
+    }
+  },
+  "keypadColors": "鍵盤顏色",
+  "keycaps": "鍵帽",
+  "keycapColors": {
+    "mixed": "外黑內白",
+    "black": "全黑",
+    "white": "全白"
+  },
+  "knob": "旋鈕",
+  "knobColors": {
+    "gold": "金色",
+    "black": "黑色",
+    "silver": "銀色"
+  },
   "language": "語言",
   "close": "關閉",
   "layoutTitle": "佈局名稱",
@@ -38,6 +94,23 @@
   "exportCombinedJSONConfig": "導出 JSON 設定檔案",
   "rotaryExtensionEditorTitle": "旋鈕擴充板鍵位設定",
   "assignTTKey": "設定 TT 鍵",
+  "ttHelp": {
+    "title": "TT 鍵（Tap-Toggle）是什麼？",
+    "hold": {
+      "name": "按住",
+      "use": "能夠暫時換到目標佈局，放開回復原本的佈局。"
+    },
+    "double": {
+      "name": "連按兩下",
+      "use": "跳至目標佈局。"
+    },
+    "how": "設定方式",
+    "step1": "在鍵盤圖上點一顆鍵。",
+    "step2": "在「{target}」選要換到哪個佈局。",
+    "step3": "按「{assign}」。請注意此動作會將目標佈局的同一顆鍵也一起設成 TT 鍵。",
+    "global": "開啟「{global}」會把每個佈局的這顆鍵都設成 TT 鍵，方便在任何佈局中切換到指定佈局。連按兩下會停在指定佈局，再按兩下不會切回來，請用撥動開關切換。",
+    "inOrder": "佈局要依序使用，請先選佈局 {n}"
+  },
   "ttLayout": "選擇目標 TT 佈局",
   "isGlobalTTKey": "全域 TT",
   "version": "版本",
@@ -78,7 +151,8 @@
         "items": [
           "點擊按鍵選取（顯示綠色），再在你的鍵盤上按下想設定的鍵。",
           "在按鍵上按右鍵可以修改名稱（會顯示在鍵盤螢幕上）或指定巨集。",
-          "點擊旋鈕可設定左旋、按下、右旋。"
+          "點擊旋鈕可設定左旋、按下、右旋。",
+          "鍵盤下方的「{colors}」可以換成和你的 Schnell 一樣的鍵帽與旋鈕顏色。"
         ]
       },
       "layout": {

@@ -8,6 +8,62 @@
     "light": "Light",
     "dark": "Dark"
   },
+  "wholeKeypad": "Whole keypad",
+  "parts": {
+    "screen": {
+      "name": "Info screen",
+      "use": "Shows the connection and the current layout\nIt can only show English letters, digits and symbols"
+    },
+    "system1": {
+      "name": "System Key 1",
+      "use": "Press: normal or key display mode\nHold: sleep"
+    },
+    "system2": {
+      "name": "System Key 2",
+      "use": "Press: screen off\nHold: lock mode"
+    },
+    "system3": {
+      "name": "System Key 3",
+      "use": "Press: Bluetooth or wired mode\nHold: normal or WiFi mode"
+    },
+    "light": {
+      "name": "Status light",
+      "use": "Flashing blue: waiting for Bluetooth\nGreen: USB connected or charging\nFlashing red: battery low"
+    },
+    "toggle": {
+      "name": "Toggle switch",
+      "use": "Left or right: switch layouts\nPress: back to layout 0"
+    },
+    "battery": {
+      "name": "Battery switch",
+      "use": "Turn it ON to use the keypad without a cable\nIt must also be ON to charge"
+    },
+    "boot": {
+      "name": "Boot button",
+      "use": "For firmware updates: hold Boot, then tap Reset"
+    },
+    "reset": {
+      "name": "Reset button",
+      "use": "Restarts the keypad"
+    },
+    "usb": {
+      "name": "USB-C",
+      "use": "Connection, power and charging"
+    }
+  },
+  "keypadColors": "Keypad colors",
+  "keycaps": "Keycaps",
+  "keycapColors": {
+    "mixed": "Black with white",
+    "black": "All black",
+    "white": "All white"
+  },
+  "knob": "Knob",
+  "knobColors": {
+    "gold": "Gold",
+    "black": "Black",
+    "silver": "Silver"
+  },
   "language": "Language",
   "close": "Close",
   "layoutTitle": "Layout Title",
@@ -38,6 +94,23 @@
   "exportCombinedJSONConfig": "Export Configuration JSON File",
   "rotaryExtensionEditorTitle": "Rotary Extension Editor",
   "assignTTKey": "Assign TT",
+  "ttHelp": {
+    "title": "What is a TT key?",
+    "hold": {
+      "name": "Hold",
+      "use": "Switches to the target layout for a moment; let go to return to the original one."
+    },
+    "double": {
+      "name": "Double-tap",
+      "use": "Jumps to the target layout."
+    },
+    "how": "How to set one",
+    "step1": "Click a key on the keypad.",
+    "step2": "Under \"{target}\", pick the layout to switch to.",
+    "step3": "Click \"{assign}\". Note that this makes the same key in the target layout a TT key too.",
+    "global": "\"{global}\" makes this key a TT key in every layout, so that you can switch to the chosen layout from any of them. A double-tap stays there and a second one does not go back: use the toggle switch.",
+    "inOrder": "Layouts are used in order: pick layout {n} first"
+  },
   "ttLayout": "Choose target TT layout",
   "isGlobalTTKey": "Global TT",
   "version": "Version",
@@ -78,7 +151,8 @@
         "items": [
           "Click a key to select it (it turns green), then press the key you want on your own keyboard.",
           "Right-click a key to rename it (the name shows on the keypad screen) or to assign a macro.",
-          "Click the knob to set turn left, press and turn right."
+          "Click the knob to set turn left, press and turn right.",
+          "\"{colors}\" below the keypad matches the picture to your own keycaps and knob."
         ]
       },
       "layout": {
