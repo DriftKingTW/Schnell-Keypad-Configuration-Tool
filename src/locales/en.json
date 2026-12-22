@@ -12,7 +12,7 @@
   "parts": {
     "screen": {
       "name": "Info screen",
-      "use": "Shows the current layout and the keypad's status"
+      "use": "Shows the connection and the current layout\nIt can only show English letters, digits and symbols"
     },
     "system1": {
       "name": "System Key 1",

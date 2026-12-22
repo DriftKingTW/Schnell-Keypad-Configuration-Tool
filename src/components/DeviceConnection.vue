@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { ref, reactive, computed, watch, nextTick, onMounted } from "vue";
+import {
+  ref,
+  reactive,
+  computed,
+  watch,
+  watchEffect,
+  nextTick,
+  onMounted,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { useStore } from "vuex";
 import { key } from "@/store";
@@ -20,6 +28,7 @@ import WifiStrength3Icon from "icons/WifiStrength3.vue";
 import WifiStrength4Icon from "icons/WifiStrength4.vue";
 import WifiStrengthAlertOutlineIcon from "icons/WifiStrengthAlertOutline.vue";
 import Modal from "@/components/Modal.vue";
+import { deviceStatus } from "@/composables/useDeviceStatus";
 
 const { t } = useI18n();
 const store = useStore(key);
@@ -61,6 +70,11 @@ const openSerialRequest = async () => {
     port.value = await navigator.serial.requestPort();
     await port.value.open({ baudRate: baudRate.value });
     isSerialConnected.value = true;
+    // The cable was pulled out.
+    const opened = port.value;
+    opened.addEventListener("disconnect", () => {
+      if (port.value === opened) disconnectSerial();
+    });
     readSerialData();
   } catch (error) {
     console.error("Error opening serial connection:", error);
@@ -342,6 +356,13 @@ const uploadConfigViaHttp = async () => {
 const connected = computed(() =>
   transport.value === "usb" ? isSerialConnected.value : isNetworkConnected.value
 );
+
+// For the picture of the keypad.
+watchEffect(() => {
+  deviceStatus.usb = isSerialConnected.value;
+  deviceStatus.network = isNetworkConnected.value;
+  deviceStatus.ip = networkInfo.ip;
+});
 
 const connect = () => {
   if (transport.value === "usb") openSerialRequest();

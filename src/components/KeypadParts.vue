@@ -2,6 +2,8 @@
 // The parts of the keypad that cannot be configured, drawn around the keys:
 // the case, the screen, the system keys, the light and what is on the edges.
 // Each one tells what it does when it is hovered, tapped or focused.
+import OledScreen from "@/components/OledScreen.vue";
+import { deviceStatus } from "@/composables/useDeviceStatus";
 import { placeStyle, type Place } from "@/utils/keypadPlace";
 
 defineProps<{ layoutTitle?: string }>();
@@ -17,9 +19,9 @@ const PARTS: Part[] = [
   { name: "boot", look: "part-edge", x: 0.05, y: -1.25, w: 0.25, h: 0.1 },
   { name: "reset", look: "part-edge", x: 1.6, y: -1.25, w: 0.25, h: 0.1 },
   { name: "battery", look: "part-edge", x: -0.48, y: -0.5, w: 0.1, h: 0.3 },
-  { name: "system1", look: "part-button", x: 4.845, y: -1, w: 0.35, h: 0.35 },
-  { name: "system2", look: "part-button", x: 4.845, y: -0.59, w: 0.35, h: 0.35 },
-  { name: "screen", look: "part-screen", x: 5.36, y: -0.975, w: 2.27, h: 0.71 },
+  { name: "system1", look: "part-button", x: 4.815, y: -1, w: 0.35, h: 0.35 },
+  { name: "system2", look: "part-button", x: 4.815, y: -0.59, w: 0.35, h: 0.35 },
+  { name: "screen", look: "part-screen", x: 5.33, y: -0.96, w: 2.3, h: 0.68 },
   { name: "light", look: "part-light", x: 7.31, y: 4.29, w: 0.12, h: 0.12 },
   { name: "system3", look: "part-button", x: 5.685, y: 5.31, w: 0.35, h: 0.35 },
   { name: "toggle", look: "part-edge part-toggle", x: 6.355, y: 5.81, w: 0.84, h: 0.14 },
@@ -47,16 +49,14 @@ const PARTS: Part[] = [
     v-for="{ name, look, ...place } in PARTS"
     :key="name"
     class="part part-info"
-    :class="look"
+    :class="[look, { 'part-light-on': name === 'light' && deviceStatus.usb }]"
     :style="placeStyle(place)"
     tabindex="0"
     role="img"
     :aria-label="`${$t(`parts.${name}.name`)}: ${$t(`parts.${name}.use`)}`"
     :data-part="name"
   >
-    <span v-if="name === 'screen' && layoutTitle" class="truncate">
-      @{{ layoutTitle }}
-    </span>
+    <OledScreen v-if="name === 'screen'" :layout-title="layoutTitle ?? ''" />
     <div
       class="part-tip"
       :class="place.x < 3 ? 'left-0' : 'right-0'"
@@ -67,6 +67,16 @@ const PARTS: Part[] = [
       </strong>
       {{ $t(`parts.${name}.use`) }}
     </div>
+  </div>
+
+  <!-- The cable comes in from the edge of the tray. -->
+  <div class="cable-way" aria-hidden="true">
+    <Transition name="cable">
+      <div v-if="deviceStatus.usb" class="cable" data-testid="cable">
+        <div class="cable-cord"></div>
+        <div class="cable-plug"></div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -140,19 +150,20 @@ const PARTS: Part[] = [
 }
 
 .part-screen {
-  display: flex;
-  align-items: center;
   border: 1px solid #48484a;
   border-radius: calc(var(--pitch) * 0.06);
   background-color: #050506;
-  padding-inline: calc(var(--pitch) * 0.15);
-  color: #e5f1ff;
-  font-size: calc(var(--pitch) * 0.24);
 }
 
+// Green while USB is connected, otherwise off.
 .part-light {
   border-radius: 9999px;
-  background-color: #34d399;
+  background-color: #48484a;
+  transition: background-color 300ms, z-index 0s 150ms;
+
+  &.part-light-on {
+    background-color: #34d399;
+  }
 }
 
 .part-edge {
@@ -170,6 +181,58 @@ const PARTS: Part[] = [
     #8e8e93 calc(var(--radius) - 0.5px),
     transparent var(--radius)
   );
+}
+
+// From the top edge of the tray (its padding, 1.25rem, above the board) down to
+// the case, over the USB-C port. It clips the cable, which slides in and out.
+.cable-way {
+  position: absolute;
+  top: -1.25rem;
+  left: calc((0.95 + var(--left)) * var(--pitch));
+  width: calc(var(--pitch) * 0.6);
+  height: calc(1.25rem + (var(--top) - 1.16) * var(--pitch));
+  overflow: hidden;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.cable {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cable-cord,
+.cable-plug {
+  border: 1px solid #48484a;
+  background-color: #1c1c1e;
+}
+
+.cable-cord {
+  width: calc(var(--pitch) * 0.17);
+  flex: 1;
+  border-block: 0;
+}
+
+.cable-plug {
+  width: calc(var(--pitch) * 0.56);
+  height: calc(var(--pitch) * 0.36);
+  border-bottom: 0;
+  border-radius: calc(var(--pitch) * 0.1) calc(var(--pitch) * 0.1) 0 0;
+}
+
+.cable-enter-active {
+  transition: transform 700ms var(--sk-ease-spring);
+}
+
+.cable-leave-active {
+  transition: transform 350ms ease-in;
+}
+
+.cable-enter-from,
+.cable-leave-to {
+  transform: translateY(-100%);
 }
 
 .part-tip {

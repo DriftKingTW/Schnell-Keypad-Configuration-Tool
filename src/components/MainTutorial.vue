@@ -94,10 +94,17 @@ const start = async () => {
     overlayOpacity: 0.8,
     stagePadding: 8,
     stageRadius: 16,
-    // The tour takes something under the navigation bar for visible. This also
-    // keeps it clear of the bar (scroll-padding-top).
+    // The tour takes something under the navigation bar for visible, and centres
+    // what is too tall to fit. Once it has scrolled, bring the target's top out
+    // from under the bar (scroll-padding-top).
     onHighlightStarted: (element) => {
-      if (!element?.closest("nav")) element?.scrollIntoView({ block: "nearest" });
+      if (!element || element.closest("nav")) return;
+      requestAnimationFrame(() => {
+        const bar = document.querySelector("nav")?.getBoundingClientRect();
+        if (bar && element.getBoundingClientRect().top < bar.bottom) {
+          element.scrollIntoView({ block: "start" });
+        }
+      });
     },
     onDestroyed: () => {
       tour = null;
