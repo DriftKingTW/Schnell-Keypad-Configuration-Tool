@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive } from "vue";
+import { ref, reactive, toRaw } from "vue";
 import draggable from "vuedraggable";
 
 import "vue3-json-viewer/dist/vue3-json-viewer.css";
@@ -19,7 +19,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-const emit = defineEmits(["updateMacro", "update:modelValue"]);
+const emit = defineEmits(["updateMacro", "renumber", "update:modelValue"]);
 
 type Macro = {
   type: number;
@@ -54,8 +54,8 @@ const initializeLayout = () => {
 
   updateOuputData();
 
-  // If no data is available, create a new macro
-  if (macros.length === 0) {
+  // On the first visit, start with one macro
+  if (macros.length === 0 && !loadData) {
     addMacro();
   }
 };
@@ -65,9 +65,12 @@ const initializeLayout = () => {
  *
  */
 const addMacro = () => {
+  // After a removal the next number may be the name of a macro that is left.
+  let number = macros.length;
+  while (macros.some((macro) => macro.name === `Macro ${number}`)) number++;
   macros.push({
     type: 0,
-    name: `Macro ${macros.length}`,
+    name: `Macro ${number}`,
     keyStrokes: [],
     stringContent: "",
   });
@@ -76,23 +79,24 @@ const addMacro = () => {
   updateOuputData();
 };
 
+// Nothing to play. A missing name does not make a macro empty.
+const isEmpty = (macro: Macro) =>
+  macro.type === 0 ? macro.keyStrokes.length === 0 : macro.stringContent === "";
+
 /**
  * Remove empty macro config from the macros array
  *
  */
 const removeEmptyMacros = () => {
-  macros.forEach((macro: Macro, index: number) => {
-    if (macro.name === "") {
-      macros.splice(index, 1);
-    } else if (macro.type === 0 && macro.keyStrokes.length === 0) {
-      macros.splice(index, 1);
-    } else if (
-      (macro.type === 1 || macro.type === 2) &&
-      macro.stringContent === ""
-    ) {
-      macros.splice(index, 1);
-    }
-  });
+  // Keys refer to macros by number: tell where each one went (-1: removed).
+  let next = 0;
+  const numbers = macros.map((macro) => (isEmpty(macro) ? -1 : next++));
+  if (next === macros.length) return;
+
+  resetActiveMacro();
+  macros.splice(0, macros.length, ...macros.filter((m) => !isEmpty(m)));
+  updateOuputData();
+  emit("renumber", numbers);
 };
 
 /**
@@ -105,6 +109,15 @@ const updateOuputData = () => {
   //save to localStorage
   localStorage.setItem("macros", outputJsonString.value);
   emit("updateMacro", macros);
+};
+
+// Names can repeat, so they cannot tell the list's items apart.
+const ids = new WeakMap<Macro, number>();
+let lastId = 0;
+const macroId = (macro: Macro) => {
+  const raw = toRaw(macro);
+  if (!ids.has(raw)) ids.set(raw, ++lastId);
+  return ids.get(raw)!;
 };
 
 /**
@@ -189,7 +202,7 @@ initializeLayout();
         :list="macros"
         class="flex flex-col gap-2.5"
         handle=".handle"
-        item-key="name"
+        :item-key="macroId"
         @start="isDragging = true"
         @end="
           isDragging = false;

@@ -765,6 +765,28 @@ const updateMacro = (macros: any) => {
 };
 
 /**
+ * Follow the macros to their new numbers, on the keys and the knob of every
+ * layout. A key whose macro was removed is emptied.
+ * @param {number[]} numbers - New number of each macro, -1 if removed
+ */
+const renumberMacros = (numbers: number[]) => {
+  const follow = (codes: number[], infos: string[]) =>
+    infos.forEach((info, i) => {
+      const number = numbers[Number(/^MACRO_(\d+)$/.exec(info)?.[1])];
+      if (number === undefined) return;
+      infos[i] = number < 0 ? defaultKey.keyInfo : `MACRO_${number}`;
+      if (number < 0) codes[i] = defaultKey.keyStroke;
+    });
+
+  configJsonArray.forEach(({ keymap, keyInfo }) =>
+    keyInfo.forEach((infos, row) => follow(keymap[row], infos))
+  );
+  rotaryEncoder.forEach((knob: any) => follow(knob.rotaryMap, knob.rotaryInfo));
+  // Show the current layout again, from the updated data
+  initializeLayout();
+};
+
+/**
  * Keep the knob entries, one per layout. A layout without one gets its own press
  * key (it is in the key matrix too) and turns like the first layout: the
  * firmware reads the entry by layout index and does not check that it is there.
@@ -1219,6 +1241,7 @@ initializeLayout();
             :isSelectingMacro="isSelectingMacro"
             class="xl:absolute xl:inset-0"
             @update-macro="updateMacro"
+            @renumber="renumberMacros"
           />
         </div>
       </div>
