@@ -46,6 +46,7 @@ import {
 import { useStore } from "vuex";
 import { key } from "./store";
 import ToggleCheckbox from "@/components/ToggleCheckbox.vue";
+import TTHelp from "@/components/TTHelp.vue";
 import DeviceConnection from "./components/DeviceConnection.vue";
 import CloudConfigModal from "@/components/CloudConfigModal.vue";
 import CheckCircleIcon from "icons/CheckCircle.vue";
@@ -476,11 +477,36 @@ const assignFnKey = () => {
 };
 
 /**
- * Assign FN key label to active key
+ * Make the active key a TT key, in the target layout too: the firmware only
+ * switches back if the key is a TT key there as well
  *
  */
 const assignTTKey = () => {
   if (!validateKeyLocation()) return;
+
+  // Empty layouts are left out when saving and those after them move up, so the
+  // target cannot come after one. It can be the first empty one: it gets a key.
+  const empty = Array.from(configJsonArray).findIndex(
+    (config, i) =>
+      i !== currentLayoutIndex.value && (!config || isLayoutEmpty(config))
+  );
+  const firstEmpty = empty === -1 ? configJsonArray.length : empty;
+  if (ttLayoutIndex.value > firstEmpty) {
+    store.commit("showToast", {
+      message: i18n.t("ttHelp.inOrder", { n: firstEmpty }),
+      type: "warning",
+    });
+    return;
+  }
+  const isNewLayout = !configJsonArray[ttLayoutIndex.value];
+  if (isNewLayout) {
+    configJsonArray[ttLayoutIndex.value] = {
+      title: "",
+      keymap: layout.map((row) => row.map(() => defaultKey.keyStroke)),
+      keyInfo: layout.map((row) => row.map(() => defaultKey.keyInfo)),
+    };
+  }
+
   layout[currentKeyLocation.row][
     currentKeyLocation.col
   ].keyInfo = `TT_${ttLayoutIndex.value}`;
@@ -497,6 +523,8 @@ const assignTTKey = () => {
     ] = `TT_${ttLayoutIndex.value}`;
   }
 
+  // A new layout needs its knob entry too.
+  if (isNewLayout) updaterotaryEncoder(rotaryEncoder);
   updateOutputData();
   currentKeyLocation = { ...defaultCoordinate };
   resetKeysState();
@@ -1121,16 +1149,20 @@ initializeLayout();
             </div>
 
             <div
-              class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-panel bg-surface-subtle p-3"
+              class="relative flex flex-wrap items-center gap-x-3 gap-y-2 rounded-panel bg-surface-subtle p-3"
             >
-              <label
+              <div
                 class="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center"
               >
-                <span class="field-label whitespace-nowrap">
-                  {{ $t("ttLayout") }}
+                <span class="flex items-center gap-1">
+                  <label for="tt-layout" class="field-label whitespace-nowrap">
+                    {{ $t("ttLayout") }}
+                  </label>
+                  <TTHelp />
                 </span>
                 <select
                   v-model="ttLayoutIndex"
+                  id="tt-layout"
                   name="set_tt_layout"
                   class="field w-full min-w-0 truncate sm:w-52"
                 >
@@ -1141,7 +1173,7 @@ initializeLayout();
                     }}
                   </option>
                 </select>
-              </label>
+              </div>
               <ToggleCheckbox
                 v-model="isGlobalTTKey"
                 :label="$t('isGlobalTTKey')"
