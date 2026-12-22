@@ -8,6 +8,18 @@
     "light": "Light",
     "dark": "Dark"
   },
+  "keycaps": "Keycaps",
+  "keycapColors": {
+    "mixed": "Black with white",
+    "black": "All black",
+    "white": "All white"
+  },
+  "knob": "Knob",
+  "knobColors": {
+    "gold": "Gold",
+    "black": "Black",
+    "silver": "Silver"
+  },
   "language": "Language",
   "close": "Close",
   "layoutTitle": "Layout Title",

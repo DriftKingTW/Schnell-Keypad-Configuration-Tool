@@ -393,9 +393,9 @@
     width: var(--u);
     height: var(--u);
     cursor: pointer;
-    border: 1px solid var(--sk-key-edge);
+    border: 1px solid var(--key-edge, var(--sk-key-edge));
     border-radius: calc(var(--u) * 0.17);
-    background-color: var(--sk-key);
+    background-color: var(--key, var(--sk-key));
     box-shadow: var(--sk-key-shadow);
     font-size: clamp(0.5625rem, calc(var(--u) * 0.22), 0.875rem);
     font-weight: 500;
@@ -404,11 +404,111 @@
     transition-property: background-color, border-color, color, transform;
 
     &:hover {
-      background-color: var(--sk-key-hover);
+      background-color: var(--key-hover, var(--sk-key-hover));
     }
     &:active {
       transform: scale(0.96);
     }
+  }
+
+  // Keycaps in the colours of the real ones, the same in both themes. Their
+  // labels need ink that reads on the cap, whatever the theme: the values of
+  // the dark theme on black caps, of the light one on white caps.
+  .cap-black {
+    --key: #2c2c2e;
+    --key-hover: #39393c;
+    --key-edge: #48484a;
+    color: #f5f5f7;
+
+    .key-label {
+      --sk-ink-muted: #a1a1a6;
+      --sk-success: #34d399;
+      --sk-info: #7dd3fc;
+      --sk-warning: #fcd34d;
+    }
+  }
+
+  .cap-white {
+    --key: #ffffff;
+    --key-hover: #f0f0f4;
+    --key-edge: #d9d9e0;
+    color: #1c1c1e;
+
+    .key-label {
+      --sk-ink-muted: #6e6e73;
+      --sk-success: #047857;
+      --sk-info: #075985;
+      --sk-warning: #92400e;
+    }
+  }
+
+  // The metal knob: a rim around a turned face, which catches the light in
+  // wedges.
+  .knob-face {
+    position: relative;
+    display: block;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, var(--knob-light), var(--knob-dark));
+    box-shadow: 0 0 0 1px var(--knob-edge), var(--sk-key-shadow);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 13%;
+      border-radius: inherit;
+      background: conic-gradient(
+        from 20deg,
+        var(--knob-dark),
+        var(--knob-light) 12%,
+        var(--knob-mid) 25%,
+        var(--knob-dark) 50%,
+        var(--knob-light) 62%,
+        var(--knob-mid) 75%,
+        var(--knob-dark)
+      );
+    }
+  }
+
+  .knob-gold {
+    --knob-light: #ffe08a;
+    --knob-mid: #e3ae2f;
+    --knob-dark: #b57f14;
+    --knob-edge: #96690f;
+  }
+
+  .knob-black {
+    --knob-light: #6b6b70;
+    --knob-mid: #3a3a3d;
+    --knob-dark: #1f1f21;
+    --knob-edge: #48484a;
+  }
+
+  .knob-silver {
+    --knob-light: #fbfbfd;
+    --knob-mid: #cfcfd5;
+    --knob-dark: #9b9ba3;
+    --knob-edge: #8e8e93;
+  }
+
+  // The keycap choices in the settings.
+  .cap-swatch {
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 1px solid #8e8e93;
+    border-radius: 0.3125rem;
+  }
+
+  .cap-swatch-black {
+    background-color: #2c2c2e;
+  }
+
+  .cap-swatch-white {
+    background-color: #ffffff;
+  }
+
+  .cap-swatch-mixed {
+    background: linear-gradient(#ffffff, #ffffff) center / 50% 50% no-repeat
+      #2c2c2e;
   }
 
   .keypad-tray {

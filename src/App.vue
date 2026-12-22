@@ -28,6 +28,7 @@ import BookOpenVariantIcon from "icons/BookOpenVariant.vue";
 
 import MacrosEditor from "@/components/MacrosEditor.vue";
 import RotaryEncoderEditor from "@/components/RotaryEncoderEditor.vue";
+import { useKeypadColors } from "@/composables/useKeypadColors";
 import Tooltip from "@/components/Tooltip.vue";
 import MainTutorial from "@/components/MainTutorial.vue";
 import AppMenu from "@/components/AppMenu.vue";
@@ -166,6 +167,8 @@ type FirmwareIndex = {
   beta: { latest: string };
 };
 const firmwareIndex = ref<FirmwareIndex | null>(null);
+
+const { capClass } = useKeypadColors();
 
 const macros: any = reactive([]);
 const macroComponentKey = ref(0);
@@ -1179,15 +1182,18 @@ initializeLayout();
                   <span
                     v-if="!key.dummy && key.keySize !== 'rotary'"
                     class="key-btn"
-                    :class="{
-                      'key-btn-active': key.active,
-                      'key-w-1-25u': key.keySize === 'w-1.25u',
-                      'key-w-1-5u': key.keySize === 'w-1.5u',
-                      'key-w-2u': key.keySize === 'w-2u',
-                      'key-h-1-25u': key.keySize === 'h-1.25u',
-                      'key-h-1-5u': key.keySize === 'h-1.5u',
-                      'key-h-2u': key.keySize === 'h-2u',
-                    }"
+                    :class="[
+                      capClass(row, col),
+                      {
+                        'key-btn-active': key.active,
+                        'key-w-1-25u': key.keySize === 'w-1.25u',
+                        'key-w-1-5u': key.keySize === 'w-1.5u',
+                        'key-w-2u': key.keySize === 'w-2u',
+                        'key-h-1-25u': key.keySize === 'h-1.25u',
+                        'key-h-1-5u': key.keySize === 'h-1.5u',
+                        'key-h-2u': key.keySize === 'h-2u',
+                      },
+                    ]"
                     @click="toggleActive(row, col)"
                     @contextmenu="updateKeyInfo($event, row, col)"
                   >

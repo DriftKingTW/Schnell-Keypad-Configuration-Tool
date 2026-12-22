@@ -8,6 +8,18 @@
     "light": "淺色",
     "dark": "深色"
   },
+  "keycaps": "鍵帽",
+  "keycapColors": {
+    "mixed": "外黑內白",
+    "black": "全黑",
+    "white": "全白"
+  },
+  "knob": "旋鈕",
+  "knobColors": {
+    "gold": "金色",
+    "black": "黑色",
+    "silver": "銀色"
+  },
   "language": "語言",
   "close": "關閉",
   "layoutTitle": "佈局名稱",
