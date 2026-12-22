@@ -1119,6 +1119,7 @@ initializeLayout();
                 type="button"
                 name="assign_fn_key"
                 class="btn"
+                :disabled="!hasActiveKey"
                 @click="assignFnKey"
               >
                 <function-icon :size="18" />
