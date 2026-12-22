@@ -94,6 +94,13 @@
   "exportCombinedJSONConfig": "Export Configuration JSON File",
   "rotaryExtensionEditorTitle": "Rotary Extension Editor",
   "assignTTKey": "Assign TT",
+  "deviceInfo": {
+    "firmware": "Firmware",
+    "orOlder": "{version} or older",
+    "update": "{version} available",
+    "updateForMore": "Update to see the version and the layout in use",
+    "layout": "Layout in use"
+  },
   "ttHelp": {
     "title": "What is a TT key?",
     "hold": {

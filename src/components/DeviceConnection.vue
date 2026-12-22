@@ -28,7 +28,7 @@ import WifiStrength3Icon from "icons/WifiStrength3.vue";
 import WifiStrength4Icon from "icons/WifiStrength4.vue";
 import WifiStrengthAlertOutlineIcon from "icons/WifiStrengthAlertOutline.vue";
 import Modal from "@/components/Modal.vue";
-import { deviceStatus } from "@/composables/useDeviceStatus";
+import { deviceStatus, type DeviceInfo } from "@/composables/useDeviceStatus";
 
 const { t } = useI18n();
 const store = useStore(key);
@@ -76,6 +76,7 @@ const openSerialRequest = async () => {
       if (port.value === opened) disconnectSerial();
     });
     readSerialData();
+    deviceInfoRead = readDeviceInfo(opened);
   } catch (error) {
     console.error("Error opening serial connection:", error);
     isSerialConnected.value = false;
@@ -98,6 +99,7 @@ const disconnectSerial = async () => {
   readableStreamClosed = null;
   port.value = null;
   isSerialConnected.value = false;
+  deviceStatus.info = null;
 };
 
 const readSerialData = async () => {
@@ -114,6 +116,7 @@ const readSerialData = async () => {
       const { value, done } = await reader.read();
       if (done) break;
       serialOutput.value += value;
+      followLayout(value.length);
     }
   } catch (error) {
     // The reader was cancelled during disconnect; nothing to handle.
@@ -122,7 +125,63 @@ const readSerialData = async () => {
   }
 };
 
+// The keypad takes everything it receives within a second for one command, so
+// nothing else may be sent until it has answered this.
+let deviceInfoRead: Promise<void> = Promise.resolve();
+
+const OLD_DEVICE: DeviceInfo = {
+  firmware: null,
+  layout: null,
+  title: "",
+};
+
+// Resolves to null when there was no usable answer.
+const askDeviceInfo = async (opened: any): Promise<DeviceInfo | null> => {
+  const start = serialOutput.value.length;
+  if (!(await sendSerial("READ_INFO"))) return null;
+  const deadline = Date.now() + 2500;
+  while (port.value === opened && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const reply = serialOutput.value.slice(start);
+    // Firmware 1.1.0 takes it for a broken config, and ignores it.
+    if (/READ_INFO\s+JSON overflowed or empty/.test(reply)) return OLD_DEVICE;
+    const json = /<<<INFO_BEGIN>>>\s*(\{.*\})\s*<<<INFO_END>>>/.exec(reply);
+    if (!json) continue;
+    try {
+      const { firmware, layout, title } = JSON.parse(json[1]);
+      return { firmware, layout, title };
+    } catch {
+      return null; // Mixed up with other output.
+    }
+  }
+  return null;
+};
+
+// Asked once, on connecting: the keys do not respond while the keypad listens.
+// Firmware before 1.1.0 does not answer at all.
+const readDeviceInfo = async (opened: any) => {
+  const info =
+    (await askDeviceInfo(opened)) ??
+    (port.value === opened ? await askDeviceInfo(opened) : null);
+  if (port.value === opened) deviceStatus.info = { ...(info ?? OLD_DEVICE) };
+};
+
+// The keypad logs each change of layout. Looks at what was just received, and a
+// bit before it for a line that came in two parts.
+const followLayout = (received: number) => {
+  if (!deviceStatus.info?.firmware) return;
+  const line = [
+    ...serialOutput.value
+      .slice(-(received + 200))
+      .matchAll(/Key layout (\d+) loaded: (.*?)\r?\n/g),
+  ].pop();
+  if (!line) return;
+  deviceStatus.info.layout = Number(line[1]);
+  deviceStatus.info.title = line[2];
+};
+
 const updateConfigViaSerial = async () => {
+  await deviceInfoRead;
   if (port.value && port.value.writable) {
     const writer = port.value.writable.getWriter();
     try {
@@ -139,6 +198,7 @@ const updateConfigViaSerial = async () => {
 // Ask the device to dump its keyconfig.json and emit the JSON between the
 // <<<CONFIG_BEGIN>>> / <<<CONFIG_END>>> markers.
 const readConfigViaSerial = async () => {
+  await deviceInfoRead;
   if (!port.value || !port.value.writable) return;
   const begin = "<<<CONFIG_BEGIN>>>";
   const end = "<<<CONFIG_END>>>";
@@ -177,6 +237,11 @@ const readConfigViaSerial = async () => {
 };
 
 const writeSerial = async (data: string): Promise<boolean> => {
+  await deviceInfoRead;
+  return sendSerial(data);
+};
+
+const sendSerial = async (data: string): Promise<boolean> => {
   if (!port.value || !port.value.writable) return false;
   const writer = port.value.writable.getWriter();
   try {

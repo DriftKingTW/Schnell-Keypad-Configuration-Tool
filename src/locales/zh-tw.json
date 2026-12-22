@@ -94,6 +94,13 @@
   "exportCombinedJSONConfig": "導出 JSON 設定檔案",
   "rotaryExtensionEditorTitle": "旋鈕擴充板鍵位設定",
   "assignTTKey": "設定 TT 鍵",
+  "deviceInfo": {
+    "firmware": "韌體",
+    "orOlder": "{version} 或更早",
+    "update": "可更新至 {version}",
+    "updateForMore": "更新後可顯示版本和目前佈局",
+    "layout": "鍵盤目前佈局"
+  },
   "ttHelp": {
     "title": "TT 鍵（Tap-Toggle）是什麼？",
     "hold": {
