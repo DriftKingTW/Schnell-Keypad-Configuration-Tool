@@ -1175,7 +1175,13 @@ initializeLayout();
                 v-for="{ row, col, key, style } in boardKeys"
                 :key="`${row}-${col}`"
               >
-                <div v-if="isKnob({ row, col })" class="key-place" :style="style">
+                <!-- Only the round knob takes the pointer: the status light is in
+                     the corner of its box. -->
+                <div
+                  v-if="isKnob({ row, col })"
+                  class="key-place pointer-events-none"
+                  :style="style"
+                >
                   <RotaryEncoderEditor
                     :key="rotaryEncoderComponentKey"
                     :configTitles="keyMapTitles"

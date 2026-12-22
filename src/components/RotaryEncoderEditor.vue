@@ -306,7 +306,7 @@ initializeLayout();
 <template>
   <button
     type="button"
-    class="knob knob-face"
+    class="knob knob-face pointer-events-auto"
     :class="KNOB_CLASS[knobColor]"
     :aria-label="$t('rotaryEncoderEditorTitle')"
     @click="showrotaryEncoderModal"

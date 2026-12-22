@@ -20,9 +20,9 @@ const PARTS: Part[] = [
   { name: "system1", look: "part-button", x: 4.845, y: -1, w: 0.35, h: 0.35 },
   { name: "system2", look: "part-button", x: 4.845, y: -0.59, w: 0.35, h: 0.35 },
   { name: "screen", look: "part-screen", x: 5.36, y: -0.975, w: 2.27, h: 0.71 },
-  { name: "light", look: "part-light", x: 7.4, y: 4.29, w: 0.12, h: 0.12 },
+  { name: "light", look: "part-light", x: 7.31, y: 4.29, w: 0.12, h: 0.12 },
   { name: "system3", look: "part-button", x: 5.685, y: 5.375, w: 0.35, h: 0.35 },
-  { name: "toggle", look: "part-edge part-toggle", x: 6.515, y: 5.81, w: 0.52, h: 0.26 },
+  { name: "toggle", look: "part-edge part-toggle", x: 6.355, y: 5.81, w: 0.84, h: 0.14 },
 ];
 </script>
 
@@ -120,6 +120,15 @@ const PARTS: Part[] = [
   }
 }
 
+// Whole pixels, or a circle this small comes out oval. The right edge stays.
+.part-button,
+.part-light {
+  --size: round(calc(var(--w) * var(--pitch)), 1px);
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--w) * var(--pitch) - var(--size));
+}
+
 .part-button {
   border: 1px solid #636366;
   border-radius: 9999px;
@@ -147,9 +156,16 @@ const PARTS: Part[] = [
   background-color: #8e8e93;
 }
 
-// A half disc sticking out under the knob.
+// The rim of a disc that sticks out a little under the knob: the arc through
+// the box's upper corners and the middle of its lower edge.
 .part-toggle {
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  --radius: calc(var(--pitch) * 0.7);
+  border-radius: 0;
+  background: radial-gradient(
+    circle at 50% calc(100% - var(--radius)),
+    #8e8e93 calc(var(--radius) - 0.5px),
+    transparent var(--radius)
+  );
 }
 
 .part-tip {
