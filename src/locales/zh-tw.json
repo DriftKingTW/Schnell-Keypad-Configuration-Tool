@@ -95,7 +95,7 @@
   "rotaryExtensionEditorTitle": "旋鈕擴充板鍵位設定",
   "assignTTKey": "設定 TT 鍵",
   "ttHelp": {
-    "title": "TT 鍵是什麼？",
+    "title": "TT 鍵（Tap-Toggle）是什麼？",
     "hold": {
       "name": "按住",
       "use": "能夠暫時換到目標佈局，放開回復原本的佈局。"

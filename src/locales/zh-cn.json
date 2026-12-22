@@ -95,7 +95,7 @@
   "rotaryExtensionEditorTitle": "旋钮拓展板键位设置",
   "assignTTKey": "设置 TT 键",
   "ttHelp": {
-    "title": "TT 键是什么？",
+    "title": "TT 键（Tap-Toggle）是什么？",
     "hold": {
       "name": "按住",
       "use": "能够临时切换到目标布局，松开恢复原来的布局。"
