@@ -8,7 +8,7 @@ defineProps<{ layoutTitle?: string }>();
 
 interface Part extends Place {
   name: string;
-  /** Class of its look, below. */
+  /** Classes of its look, below. */
   look: string;
 }
 
@@ -22,7 +22,7 @@ const PARTS: Part[] = [
   { name: "screen", look: "part-screen", x: 5.36, y: -0.975, w: 2.27, h: 0.71 },
   { name: "light", look: "part-light", x: 7.4, y: 4.29, w: 0.12, h: 0.12 },
   { name: "system3", look: "part-button", x: 5.685, y: 5.375, w: 0.35, h: 0.35 },
-  { name: "toggle", look: "part-edge", x: 6.5, y: 5.81, w: 0.6, h: 0.1 },
+  { name: "toggle", look: "part-edge part-toggle", x: 6.515, y: 5.81, w: 0.52, h: 0.26 },
 ];
 </script>
 
@@ -145,6 +145,11 @@ const PARTS: Part[] = [
 .part-edge {
   border-radius: calc(var(--pitch) * 0.03);
   background-color: #8e8e93;
+}
+
+// A half disc sticking out under the knob.
+.part-toggle {
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
 }
 
 .part-tip {
