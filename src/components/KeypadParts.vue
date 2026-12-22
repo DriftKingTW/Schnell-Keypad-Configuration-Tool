@@ -17,9 +17,9 @@ const PARTS: Part[] = [
   { name: "boot", look: "part-edge", x: 0.05, y: -1.25, w: 0.25, h: 0.1 },
   { name: "reset", look: "part-edge", x: 1.6, y: -1.25, w: 0.25, h: 0.1 },
   { name: "battery", look: "part-edge", x: -0.48, y: -0.5, w: 0.1, h: 0.3 },
-  { name: "system1", look: "part-button", x: 4.845, y: -0.935, w: 0.35, h: 0.35 },
-  { name: "system2", look: "part-button", x: 4.845, y: -0.525, w: 0.35, h: 0.35 },
-  { name: "screen", look: "part-screen", x: 5.36, y: -0.91, w: 2.27, h: 0.71 },
+  { name: "system1", look: "part-button", x: 4.845, y: -1, w: 0.35, h: 0.35 },
+  { name: "system2", look: "part-button", x: 4.845, y: -0.59, w: 0.35, h: 0.35 },
+  { name: "screen", look: "part-screen", x: 5.36, y: -0.975, w: 2.27, h: 0.71 },
   { name: "light", look: "part-light", x: 7.4, y: 4.29, w: 0.12, h: 0.12 },
   { name: "system3", look: "part-button", x: 5.685, y: 5.375, w: 0.35, h: 0.35 },
   { name: "toggle", look: "part-edge", x: 6.5, y: 5.81, w: 0.6, h: 0.1 },
@@ -37,7 +37,7 @@ const PARTS: Part[] = [
   ></div>
   <div
     class="part brand brand-font"
-    :style="placeStyle({ x: 0, y: -0.86, w: 2.4, h: 0.6 })"
+    :style="placeStyle({ x: 0, y: -0.92, w: 2.4, h: 0.6 })"
     aria-hidden="true"
   >
     Schnell 32
