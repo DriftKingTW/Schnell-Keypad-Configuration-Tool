@@ -152,6 +152,8 @@ let showTutorial = ref(false);
 let macroIndex = ref(-1);
 let ttLayoutIndex = ref(1);
 let isGlobalTTKey = ref(false);
+const ttLayoutTitle = (index: number) =>
+  configJsonArray[index] ? configJsonArray[index].title : "No Layout";
 // Holds the path segment under public/firmware (e.g. "stable", "beta" or a
 // version tag like "v1.0.1"), which maps directly to a manifest folder.
 let firmwareVersion = ref("stable");
@@ -1158,19 +1160,39 @@ initializeLayout();
                   </label>
                   <TTHelp />
                 </span>
-                <select
-                  v-model="ttLayoutIndex"
-                  id="tt-layout"
-                  name="set_tt_layout"
-                  class="field w-full min-w-0 truncate sm:w-52"
-                >
-                  <option v-for="(_, i) in 10" :key="i" :value="i">
-                    {{ $t("layout") }} {{ i }} :
-                    {{
-                      configJsonArray[i] ? configJsonArray[i].title : "No Layout"
-                    }}
-                  </option>
-                </select>
+                <!-- An option holds only text: what is chosen is drawn over the
+                     select, whose own text is transparent. -->
+                <span class="relative block w-full min-w-0 sm:w-52">
+                  <select
+                    id="tt-layout"
+                    v-model="ttLayoutIndex"
+                    name="set_tt_layout"
+                    class="field w-full !text-transparent"
+                  >
+                    <option
+                      v-for="(_, i) in 10"
+                      :key="i"
+                      :value="i"
+                      class="bg-surface text-ink"
+                    >
+                      {{ $t("layout") }} {{ i }} : {{ ttLayoutTitle(i) }}
+                    </option>
+                  </select>
+                  <span
+                    class="pointer-events-none absolute inset-0 flex items-center gap-2 pl-2 pr-9 text-sm"
+                    aria-hidden="true"
+                    data-testid="tt-target"
+                  >
+                    <span
+                      class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-fill text-xs font-semibold tabular-nums"
+                    >
+                      {{ ttLayoutIndex }}
+                    </span>
+                    <span class="truncate">
+                      {{ ttLayoutTitle(ttLayoutIndex) }}
+                    </span>
+                  </span>
+                </span>
               </div>
               <ToggleCheckbox
                 v-model="isGlobalTTKey"
