@@ -372,14 +372,36 @@
 
   // Shared by the main keypad (App.vue) and the knob editor. Every size is a
   // multiple of --u (one key), so the keypad scales as a whole: 4rem, or less
-  // where 8.5 keys (its widest row) would not fit the tray.
+  // where the knob editor's three keys would not fit the tray.
   .keypad {
-    --u: min(4rem, calc(100cqw / 8.5));
+    --u: min(4rem, calc(100cqw / 5));
     --gap: calc(var(--u) * 0.125);
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap);
     outline: none;
+  }
+
+  // The real keypad, 7.5 by 5.7 keys: each key is placed by itself (App.vue).
+  // --pitch is one key with its gap: 4.5rem, or less where the tray is narrow.
+  .keypad-board {
+    --pitch: min(4.5rem, calc(100cqw / 7.5));
+    --u: calc(var(--pitch) * 0.93);
+    --gap: calc(var(--pitch) * 0.07);
+    position: relative;
+    flex-shrink: 0;
+    width: calc(var(--pitch) * 7.5 - var(--gap));
+    height: calc(var(--pitch) * 5.7 - var(--gap));
+  }
+
+  .keypad-board .key-place {
+    position: absolute;
+    top: calc(var(--y) * var(--pitch));
+    left: calc(var(--x) * var(--pitch));
+    width: calc(var(--w) * var(--pitch) - var(--gap));
+    height: calc(var(--h) * var(--pitch) - var(--gap));
+
+    // Its tooltip reaches over the other keys.
+    &:hover {
+      z-index: 1;
+    }
   }
 
   .key-row {
@@ -548,30 +570,8 @@
     }
   }
 
-  .key-w-1-25u {
-    width: calc(var(--u) * 1.25);
-  }
-
   .key-w-1-5u {
     width: calc(var(--u) * 1.5);
-  }
-
-  .key-w-2u {
-    width: calc(var(--u) * 2 + var(--gap));
-  }
-
-  .key-h-1-25u {
-    height: calc(var(--u) * 1.25);
-  }
-
-  .key-h-1-5u {
-    height: calc(var(--u) * 1.5);
-  }
-
-  // Reaches up into the row above, where the matrix has a dummy key.
-  .key-h-2u {
-    height: calc(var(--u) * 2 + var(--gap));
-    margin-top: calc(-1 * (var(--u) + var(--gap)));
   }
 }
 

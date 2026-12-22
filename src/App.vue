@@ -66,25 +66,20 @@ type Coordinate = {
   col: number;
 };
 
-interface KeyboardLayout extends Coordinate {
-  size: KeySize;
+// Where a key of the matrix sits on the keypad, in units of one key: its top
+// left corner, its size (1 x 1 if left out) and its tilt in degrees around its
+// centre.
+interface KeyPlace extends Coordinate {
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  tilt?: number;
 }
-
-type KeySize =
-  | "1u"
-  | "w-1.25u"
-  | "w-1.5u"
-  | "w-2u"
-  | "h-1.25u"
-  | "h-1.5u"
-  | "h-2u"
-  | "rotary";
 
 type Key = {
   keyStroke: number;
   keyInfo: string;
-  keySize: KeySize;
-  dummy: boolean;
   active: boolean;
 };
 
@@ -99,34 +94,35 @@ type ConfigJSONArray = ConfigJSONObject[];
 // User defined keyboard parameters
 const ROWS = 5;
 const COLS = 7;
-const DUMMY_KEYS: Coordinate[] = [
-  { row: 2, col: 6 },
-  { row: 0, col: 6 },
-  { row: 4, col: 5 },
-];
-const KEYBOARD_LAYOUT: KeyboardLayout[] = [
-  { row: 0, col: 0, size: "w-1.5u" },
-  { row: 1, col: 0, size: "w-1.5u" },
-  { row: 2, col: 0, size: "w-1.5u" },
-  { row: 3, col: 0, size: "w-1.5u" },
-  { row: 1, col: 6, size: "h-2u" },
-  { row: 3, col: 6, size: "h-2u" },
-  { row: 4, col: 0, size: "w-1.25u" },
-  { row: 4, col: 1, size: "w-1.25u" },
-  { row: 4, col: 2, size: "w-1.25u" },
-  { row: 4, col: 3, size: "w-1.25u" },
-  { row: 4, col: 4, size: "w-1.5u" },
-  { row: 4, col: 6, size: "rotary" },
-];
-
 const RE_LIST = [{ row: 4, col: 6 }];
+
+// Measured from the real keypad. The columns are staggered; the matrix has no
+// key at (0, 6), (2, 6) and (4, 5).
+const COLUMN_TOPS = [0.37, 0.37, 0.12, 0, 0.12, 0.25];
+const KEYBOARD_LAYOUT: KeyPlace[] = [
+  ...[0, 1, 2, 3].flatMap((row) =>
+    COLUMN_TOPS.map((top, col) => ({
+      row,
+      col,
+      x: col === 0 ? 0 : col + 0.5,
+      y: row + top,
+      w: col === 0 ? 1.5 : 1,
+    }))
+  ),
+  { row: 1, col: 6, x: 6.5, y: 0.25, h: 2 },
+  { row: 3, col: 6, x: 6.5, y: 2.25, h: 2 },
+  { row: 4, col: 0, x: 0, y: 4.52 },
+  { row: 4, col: 1, x: 1, y: 4.52 },
+  { row: 4, col: 2, x: 2.15, y: 4.58, tilt: -10 },
+  { row: 4, col: 3, x: 3.13, y: 4.38, w: 1.25, tilt: -10 },
+  { row: 4, col: 4, x: 4.52, y: 4.28, w: 1.5 },
+  { row: 4, col: 6, x: 6.12, y: 4.32, w: 1.38, h: 1.38 },
+];
 
 // Default objects
 const defaultKey: Key = readonly({
   keyStroke: 0,
   keyInfo: " ",
-  keySize: "1u",
-  dummy: false,
   active: false,
 });
 
@@ -169,6 +165,26 @@ type FirmwareIndex = {
 const firmwareIndex = ref<FirmwareIndex | null>(null);
 
 const { capClass } = useKeypadColors();
+
+const isKnob = ({ row, col }: Coordinate) =>
+  RE_LIST.some((knob) => knob.row === row && knob.col === col);
+
+const placeStyle = ({ x, y, w = 1, h = 1, tilt = 0 }: KeyPlace) => ({
+  "--x": x,
+  "--y": y,
+  "--w": w,
+  "--h": h,
+  rotate: `${tilt}deg`,
+});
+
+// The keys to draw, each with its place and what is assigned to it.
+const boardKeys = computed(() =>
+  KEYBOARD_LAYOUT.map((place) => ({
+    ...place,
+    key: layout[place.row][place.col],
+    style: placeStyle(place),
+  }))
+);
 
 const macros: any = reactive([]);
 const macroComponentKey = ref(0);
@@ -332,16 +348,6 @@ const initializeLayout = (reset: boolean = false) => {
   updateOutputData();
 
   rotaryEncoderComponentKey.value++;
-
-  // Configure dummy keys
-  DUMMY_KEYS.forEach((key) => {
-    layout[key.row][key.col].dummy = true;
-  });
-
-  // Configure dummy keys
-  KEYBOARD_LAYOUT.forEach((key) => {
-    layout[key.row][key.col].keySize = key.size;
-  });
 };
 
 /**
@@ -359,10 +365,7 @@ const selectLayout = (index: number) => {
  */
 const toggleActive = (row: number, col: number) => {
   if (resetKeyMode.value) {
-    const newKey: Key = { ...defaultKey };
-    newKey.keySize = layout[row][col].keySize;
-    newKey.dummy = layout[row][col].dummy;
-    layout[row][col] = newKey;
+    layout[row][col] = { ...defaultKey };
     resetKeyMode.value = false;
     updateOutputData();
     return;
@@ -1173,58 +1176,16 @@ initializeLayout();
                  Space and Enter that are being assigned to them. -->
             <div
               id="keymap"
-              class="keypad"
+              class="keypad keypad-board"
               tabindex="0"
               @keydown="updateKey($event)"
             >
-              <div v-for="(_, row) in layout" :key="row" class="key-row">
-                <template v-for="(key, col) in layout[row]" :key="col">
-                  <span
-                    v-if="!key.dummy && key.keySize !== 'rotary'"
-                    class="key-btn"
-                    :class="[
-                      capClass(row, col),
-                      {
-                        'key-btn-active': key.active,
-                        'key-w-1-25u': key.keySize === 'w-1.25u',
-                        'key-w-1-5u': key.keySize === 'w-1.5u',
-                        'key-w-2u': key.keySize === 'w-2u',
-                        'key-h-1-25u': key.keySize === 'h-1.25u',
-                        'key-h-1-5u': key.keySize === 'h-1.5u',
-                        'key-h-2u': key.keySize === 'h-2u',
-                      },
-                    ]"
-                    @click="toggleActive(row, col)"
-                    @contextmenu="updateKeyInfo($event, row, col)"
-                  >
-                    <Tooltip
-                      :tooltip-text="
-                        checkSpecialKey(key.keyStroke) ||
-                        asciiToEventCode(key.keyStroke) ||
-                        '∅'
-                      "
-                      class="h-full"
-                    >
-                      <div class="key-label">
-                        <div class="truncate">
-                          {{ key.keyInfo === " " ? "∅" : key.keyInfo }}
-                        </div>
-                        <div
-                          class="key-sub"
-                          :class="checkSpecialFunctionKey(key.keyInfo).color"
-                        >
-                          {{
-                            checkSpecialFunctionKey(key.keyInfo).isSpecialKey
-                              ? checkSpecialFunctionKey(key.keyInfo)
-                                  .specialKeyText
-                              : key.keyStroke
-                          }}
-                        </div>
-                      </div>
-                    </Tooltip>
-                  </span>
+              <template
+                v-for="{ row, col, key, style } in boardKeys"
+                :key="`${row}-${col}`"
+              >
+                <div v-if="isKnob({ row, col })" class="key-place" :style="style">
                   <RotaryEncoderEditor
-                    v-else-if="!key.dummy && key.keySize === 'rotary'"
                     :key="rotaryEncoderComponentKey"
                     :configTitles="keyMapTitles"
                     :rotaryEncoder="rotaryEncoder"
@@ -1232,8 +1193,42 @@ initializeLayout();
                     :macros="combinedConfig.macros"
                     @update-rotary-encoder="updaterotaryEncoder"
                   />
-                </template>
-              </div>
+                </div>
+                <span
+                  v-else
+                  class="key-btn key-place"
+                  :class="[capClass(row, col), { 'key-btn-active': key.active }]"
+                  :style="style"
+                  @click="toggleActive(row, col)"
+                  @contextmenu="updateKeyInfo($event, row, col)"
+                >
+                  <Tooltip
+                    :tooltip-text="
+                      checkSpecialKey(key.keyStroke) ||
+                      asciiToEventCode(key.keyStroke) ||
+                      '∅'
+                    "
+                    class="h-full"
+                  >
+                    <div class="key-label">
+                      <div class="truncate">
+                        {{ key.keyInfo === " " ? "∅" : key.keyInfo }}
+                      </div>
+                      <div
+                        class="key-sub"
+                        :class="checkSpecialFunctionKey(key.keyInfo).color"
+                      >
+                        {{
+                          checkSpecialFunctionKey(key.keyInfo).isSpecialKey
+                            ? checkSpecialFunctionKey(key.keyInfo)
+                                .specialKeyText
+                            : key.keyStroke
+                        }}
+                      </div>
+                    </div>
+                  </Tooltip>
+                </span>
+              </template>
             </div>
           </div>
         </section>

@@ -397,9 +397,8 @@ initializeLayout();
 // The knob on the keypad. Its colours (.knob-face) and the shared keycap styles
 // live in assets/scss/index.scss.
 .knob {
-  flex-shrink: 0;
-  width: calc(var(--u) * 1.25);
-  height: calc(var(--u) * 1.25);
+  width: 100%;
+  height: 100%;
 
   &:hover {
     filter: brightness(1.06);
