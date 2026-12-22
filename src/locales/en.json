@@ -96,9 +96,23 @@
   "assignTTKey": "Assign TT",
   "ttHelp": {
     "title": "What is a TT key?",
-    "use": "Hold it to switch to another layout, let go to switch back. Double-tap to stay there; pressing the toggle switch below the knob takes you back to layout 0.",
-    "set": "Click a key on the keypad, choose the target layout, then \"{assign}\". The same key in the target layout turns into a TT key too, replacing what was on it.",
-    "global": "With \"{global}\" on, that key changes in every layout.",
+    "hold": {
+      "name": "Hold",
+      "use": "Switches to the target layout until you let go, the way Shift gives you capitals."
+    },
+    "double": {
+      "name": "Double-tap",
+      "use": "Stays on the target layout without holding the key."
+    },
+    "back": {
+      "name": "To come back after a double-tap",
+      "use": "Press the toggle switch below the knob: it returns to layout 0."
+    },
+    "how": "How to set one",
+    "step1": "Click a key on the keypad.",
+    "step2": "Under \"{target}\", pick the layout to switch to.",
+    "step3": "Click \"{assign}\". The same key in the target layout becomes a TT key too, so that letting go brings you back.",
+    "global": "\"{global}\" makes this key a TT key in every layout.",
     "inOrder": "Layouts are used in order: pick layout {n} first"
   },
   "ttLayout": "Choose target TT layout",
