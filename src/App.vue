@@ -27,6 +27,7 @@ import EmailIcon from "icons/Email.vue";
 import BookOpenVariantIcon from "icons/BookOpenVariant.vue";
 
 import MacrosEditor from "@/components/MacrosEditor.vue";
+import KeypadColors from "@/components/KeypadColors.vue";
 import RotaryEncoderEditor from "@/components/RotaryEncoderEditor.vue";
 import { useKeypadColors } from "@/composables/useKeypadColors";
 import Tooltip from "@/components/Tooltip.vue";
@@ -1231,6 +1232,7 @@ initializeLayout();
               </template>
             </div>
           </div>
+          <KeypadColors class="mt-3" />
         </section>
 
         <!-- Beside the keypad the macros take its height and scroll inside. -->

@@ -8,6 +8,7 @@
     "light": "Light",
     "dark": "Dark"
   },
+  "keypadColors": "Keypad colors",
   "keycaps": "Keycaps",
   "keycapColors": {
     "mixed": "Black with white",
@@ -90,7 +91,8 @@
         "items": [
           "Click a key to select it (it turns green), then press the key you want on your own keyboard.",
           "Right-click a key to rename it (the name shows on the keypad screen) or to assign a macro.",
-          "Click the knob to set turn left, press and turn right."
+          "Click the knob to set turn left, press and turn right.",
+          "\"{colors}\" below the keypad matches the picture to your own keycaps and knob."
         ]
       },
       "layout": {

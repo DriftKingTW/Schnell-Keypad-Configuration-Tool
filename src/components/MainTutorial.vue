@@ -38,6 +38,7 @@ const labels = () => ({
   upload: t("uploadKeyConfigToDevice"),
   wifi: t("configureWifi"),
   fn: t("assignFnKey"),
+  colors: t("keypadColors"),
   tt: t("assignTTKey"),
   add: t("addMacro"),
   remove: t("removeEmptyMacro"),
