@@ -36,7 +36,7 @@
     },
     "battery": {
       "name": "電池開關",
-      "use": "不接線使用時切到 ON"
+      "use": "不接線使用時撥到 ON\n充電時也要撥到 ON"
     },
     "boot": {
       "name": "Boot 按鈕",

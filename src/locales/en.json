@@ -36,7 +36,7 @@
     },
     "battery": {
       "name": "Battery switch",
-      "use": "Turn it ON to use the keypad without a cable"
+      "use": "Turn it ON to use the keypad without a cable\nIt must also be ON to charge"
     },
     "boot": {
       "name": "Boot button",
