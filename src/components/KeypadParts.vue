@@ -21,7 +21,7 @@ const PARTS: Part[] = [
   { name: "system2", look: "part-button", x: 4.845, y: -0.59, w: 0.35, h: 0.35 },
   { name: "screen", look: "part-screen", x: 5.36, y: -0.975, w: 2.27, h: 0.71 },
   { name: "light", look: "part-light", x: 7.31, y: 4.29, w: 0.12, h: 0.12 },
-  { name: "system3", look: "part-button", x: 5.685, y: 5.375, w: 0.35, h: 0.35 },
+  { name: "system3", look: "part-button", x: 5.685, y: 5.31, w: 0.35, h: 0.35 },
   { name: "toggle", look: "part-edge part-toggle", x: 6.355, y: 5.81, w: 0.84, h: 0.14 },
 ];
 </script>
@@ -102,6 +102,9 @@ const PARTS: Part[] = [
 }
 
 .part-info {
+  // Down again only once its tip has faded out (150ms), not under the keys.
+  z-index: 0;
+  transition: z-index 0s 150ms;
   cursor: help;
 
   // A finger or a pointer needs more than a dot to aim at.
@@ -113,6 +116,7 @@ const PARTS: Part[] = [
   &:hover,
   &:focus {
     z-index: 2;
+    transition-delay: 0s;
 
     .part-tip {
       opacity: 1;

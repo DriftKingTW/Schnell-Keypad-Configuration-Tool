@@ -414,9 +414,18 @@
     width: calc(var(--w) * var(--pitch) - var(--gap));
     height: calc(var(--h) * var(--pitch) - var(--gap));
 
-    // Its tooltip reaches over the other keys.
+    // Its tooltip reaches over the other keys, and stays there until it has
+    // faded out (150ms): only then does the key go back down.
+    z-index: 0;
+    transition: 160ms var(--sk-ease-soft);
+    transition-property: background-color, border-color, color, transform,
+      z-index;
+    transition-duration: 160ms, 160ms, 160ms, 160ms, 0s;
+    transition-delay: 0s, 0s, 0s, 0s, 150ms;
+
     &:hover {
       z-index: 1;
+      transition-delay: 0s;
     }
   }
 
