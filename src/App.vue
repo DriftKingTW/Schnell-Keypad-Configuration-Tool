@@ -681,8 +681,7 @@ const applyKeyConfig = (json: any) => {
   macros.push(...json.macros);
   macroComponentKey.value++;
 
-  rotaryEncoder.length = 0;
-  rotaryEncoder.push(...json.onBoardRotaryEncoder);
+  setKnobs(json.onBoardRotaryEncoder ?? []);
   rotaryEncoderComponentKey.value++;
 
   initializeLayout();
@@ -765,7 +764,35 @@ const updateMacro = (macros: any) => {
   updateOutputData();
 };
 
-const updaterotaryEncoder = (rotaryEncoder: any) => {
+/**
+ * Keep the knob entries, one per layout. A layout without one gets its own press
+ * key (it is in the key matrix too) and turns like the first layout: the
+ * firmware reads the entry by layout index and does not check that it is there.
+ */
+const setKnobs = (entries: any[]) => {
+  const { row, col } = RE_LIST[0];
+  const first = entries.find(Boolean);
+  const count = Math.max(entries.length, configJsonArray.length);
+  const complete = Array.from({ length: count }, (_, i) => {
+    if (entries[i]) return entries[i];
+    const config = configJsonArray[i];
+    const turns = config && first;
+    return {
+      rotaryMap: [
+        config?.keymap[row][col] ?? 0,
+        ...(turns?.rotaryMap.slice(1) ?? [0, 0]),
+      ],
+      rotaryInfo: [
+        config?.keyInfo[row][col] ?? " ",
+        ...(turns?.rotaryInfo.slice(1) ?? [" ", " "]),
+      ],
+    };
+  });
+  rotaryEncoder.splice(0, rotaryEncoder.length, ...complete);
+};
+
+const updaterotaryEncoder = (entries: any[]) => {
+  setKnobs(JSON.parse(JSON.stringify(entries)));
   const data = JSON.parse(JSON.stringify(rotaryEncoder));
   // Map rotary encoder button data to default key matrix
   combinedConfig.onBoardRotaryEncoder = data;
@@ -828,6 +855,7 @@ const checkSpecialFunctionKey = (keyInfo: string) => {
 };
 
 initializeApp();
+setKnobs(JSON.parse(localStorage.getItem("rotaryEncoder") ?? "[]"));
 initializeLayout();
 </script>
 

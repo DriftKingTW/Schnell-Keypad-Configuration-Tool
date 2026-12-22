@@ -195,13 +195,6 @@ const updateOutputData = () => {
     rotaryInfo: reLayout[0].map((k) => k.keyInfo),
   };
 
-  // if configJsonArray has null value in between, add configJsonArray[0]'s value
-  for (let i = 0; i < configJsonArray.length; i++) {
-    if (configJsonArray[i] === null) {
-      configJsonArray[i] = JSON.parse(JSON.stringify(configJsonArray[0]));
-    }
-  }
-
   //save to localStorage
   outputJsonString.value = JSON.stringify(configJsonArray);
   localStorage.setItem("rotaryEncoder", outputJsonString.value);
