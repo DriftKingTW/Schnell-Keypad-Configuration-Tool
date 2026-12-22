@@ -94,6 +94,11 @@ const start = async () => {
     overlayOpacity: 0.8,
     stagePadding: 8,
     stageRadius: 16,
+    // The tour takes something under the navigation bar for visible. This also
+    // keeps it clear of the bar (scroll-padding-top).
+    onHighlightStarted: (element) => {
+      if (!element?.closest("nav")) element?.scrollIntoView({ block: "nearest" });
+    },
     onDestroyed: () => {
       tour = null;
       // Seen once is enough; the header button replays it.

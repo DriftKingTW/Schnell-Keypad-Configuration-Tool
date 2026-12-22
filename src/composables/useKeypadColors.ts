@@ -42,8 +42,8 @@ const capClass = (row: number, col: number) => {
   return white ? "cap-white" : "cap-black";
 };
 
-// Draw the parts that cannot be configured too.
-const drawn = stored("keypadParts", ["keys", "whole"]);
+// Draw the parts that cannot be configured too, unless turned off.
+const drawn = stored("keypadParts", ["whole", "keys"]);
 const wholeKeypad = computed({
   get: () => drawn.value === "whole",
   set: (whole) => (drawn.value = whole ? "whole" : "keys"),
