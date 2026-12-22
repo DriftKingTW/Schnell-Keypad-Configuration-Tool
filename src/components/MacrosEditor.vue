@@ -150,6 +150,8 @@ const toggleActive = (macroIndex: number) => {
   if (activeMacroIndex.value === macroIndex) {
     resetActiveMacro();
   } else {
+    // Start over: the key strokes so far belong to another macro.
+    resetKeyStrokes();
     activeMacroIndex.value = macroIndex;
   }
 };
@@ -168,8 +170,8 @@ const resetActiveMacro = () => {
  *
  */
 const updateKeyStorkes = (e: any) => {
-  // Max 6 key press allowed
-  if (keyStrokes.length === 6) {
+  // Only while recording, max 6 key press allowed
+  if (activeMacroIndex.value === -1 || keyStrokes.length === 6) {
     return;
   }
   const specialKeyCode = getSpecialKeyCode(e.code);
