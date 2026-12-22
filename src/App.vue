@@ -28,8 +28,10 @@ import BookOpenVariantIcon from "icons/BookOpenVariant.vue";
 
 import MacrosEditor from "@/components/MacrosEditor.vue";
 import KeypadColors from "@/components/KeypadColors.vue";
+import KeypadParts from "@/components/KeypadParts.vue";
 import RotaryEncoderEditor from "@/components/RotaryEncoderEditor.vue";
 import { useKeypadColors } from "@/composables/useKeypadColors";
+import { placeStyle, type Place } from "@/utils/keypadPlace";
 import Tooltip from "@/components/Tooltip.vue";
 import MainTutorial from "@/components/MainTutorial.vue";
 import AppMenu from "@/components/AppMenu.vue";
@@ -67,16 +69,7 @@ type Coordinate = {
   col: number;
 };
 
-// Where a key of the matrix sits on the keypad, in units of one key: its top
-// left corner, its size (1 x 1 if left out) and its tilt in degrees around its
-// centre.
-interface KeyPlace extends Coordinate {
-  x: number;
-  y: number;
-  w?: number;
-  h?: number;
-  tilt?: number;
-}
+interface KeyPlace extends Coordinate, Place {}
 
 type Key = {
   keyStroke: number;
@@ -165,18 +158,10 @@ type FirmwareIndex = {
 };
 const firmwareIndex = ref<FirmwareIndex | null>(null);
 
-const { capClass } = useKeypadColors();
+const { capClass, wholeKeypad } = useKeypadColors();
 
 const isKnob = ({ row, col }: Coordinate) =>
   RE_LIST.some((knob) => knob.row === row && knob.col === col);
-
-const placeStyle = ({ x, y, w = 1, h = 1, tilt = 0 }: KeyPlace) => ({
-  "--x": x,
-  "--y": y,
-  "--w": w,
-  "--h": h,
-  rotate: `${tilt}deg`,
-});
 
 // The keys to draw, each with its place and what is assigned to it.
 const boardKeys = computed(() =>
@@ -1178,9 +1163,14 @@ initializeLayout();
             <div
               id="keymap"
               class="keypad keypad-board"
+              :class="{ 'keypad-whole': wholeKeypad }"
               tabindex="0"
               @keydown="updateKey($event)"
             >
+              <KeypadParts
+                v-if="wholeKeypad"
+                :layout-title="configJsonArray[currentLayoutIndex]?.title"
+              />
               <template
                 v-for="{ row, col, key, style } in boardKeys"
                 :key="`${row}-${col}`"
@@ -1232,7 +1222,14 @@ initializeLayout();
               </template>
             </div>
           </div>
-          <KeypadColors class="mt-3" />
+          <div class="mt-3 flex items-start justify-between gap-4">
+            <ToggleCheckbox
+              v-model="wholeKeypad"
+              :label="$t('wholeKeypad')"
+              class="h-9"
+            />
+            <KeypadColors class="min-w-0" />
+          </div>
         </section>
 
         <!-- Beside the keypad the macros take its height and scroll inside. -->

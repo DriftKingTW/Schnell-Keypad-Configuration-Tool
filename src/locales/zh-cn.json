@@ -8,6 +8,49 @@
     "light": "浅色",
     "dark": "深色"
   },
+  "wholeKeypad": "完整键盘",
+  "parts": {
+    "screen": {
+      "name": "信息屏幕",
+      "use": "显示当前的布局和键盘状态"
+    },
+    "system1": {
+      "name": "系统键 1",
+      "use": "短按：切换普通／仅显示键位模式\n长按：睡眠模式"
+    },
+    "system2": {
+      "name": "系统键 2",
+      "use": "短按：关闭屏幕显示\n长按：锁定模式"
+    },
+    "system3": {
+      "name": "系统键 3",
+      "use": "短按：切换蓝牙／有线模式\n长按：切换普通／WiFi 模式"
+    },
+    "light": {
+      "name": "状态指示灯",
+      "use": "蓝色闪烁：等待蓝牙连接\n绿色常亮：USB 已连接／充电中\n红色闪烁：电池即将耗尽"
+    },
+    "toggle": {
+      "name": "左右拨动开关",
+      "use": "左右拨动：切换布局\n单击：回到布局 0"
+    },
+    "battery": {
+      "name": "电池开关",
+      "use": "不接线使用时切到 ON"
+    },
+    "boot": {
+      "name": "Boot 按钮",
+      "use": "更新固件用：按住 Boot，再轻按 Reset"
+    },
+    "reset": {
+      "name": "Reset 按钮",
+      "use": "重新启动键盘"
+    },
+    "usb": {
+      "name": "USB-C",
+      "use": "连接、供电和充电"
+    }
+  },
   "keypadColors": "键盘颜色",
   "keycaps": "键帽",
   "keycapColors": {

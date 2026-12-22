@@ -8,6 +8,49 @@
     "light": "Light",
     "dark": "Dark"
   },
+  "wholeKeypad": "Whole keypad",
+  "parts": {
+    "screen": {
+      "name": "Info screen",
+      "use": "Shows the current layout and the keypad's status"
+    },
+    "system1": {
+      "name": "System Key 1",
+      "use": "Press: normal or key display mode\nHold: sleep"
+    },
+    "system2": {
+      "name": "System Key 2",
+      "use": "Press: screen off\nHold: lock mode"
+    },
+    "system3": {
+      "name": "System Key 3",
+      "use": "Press: Bluetooth or wired mode\nHold: normal or WiFi mode"
+    },
+    "light": {
+      "name": "Status light",
+      "use": "Flashing blue: waiting for Bluetooth\nGreen: USB connected or charging\nFlashing red: battery low"
+    },
+    "toggle": {
+      "name": "Toggle switch",
+      "use": "Left or right: switch layouts\nPress: back to layout 0"
+    },
+    "battery": {
+      "name": "Battery switch",
+      "use": "Turn it ON to use the keypad without a cable"
+    },
+    "boot": {
+      "name": "Boot button",
+      "use": "For firmware updates: hold Boot, then tap Reset"
+    },
+    "reset": {
+      "name": "Reset button",
+      "use": "Restarts the keypad"
+    },
+    "usb": {
+      "name": "USB-C",
+      "use": "Connection, power and charging"
+    }
+  },
   "keypadColors": "Keypad colors",
   "keycaps": "Keycaps",
   "keycapColors": {

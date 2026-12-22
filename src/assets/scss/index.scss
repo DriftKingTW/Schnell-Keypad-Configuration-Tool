@@ -381,20 +381,36 @@
 
   // The real keypad, 7.5 by 5.7 keys: each key is placed by itself (App.vue).
   // --pitch is one key with its gap: 4.5rem, or less where the tray is narrow.
+  // --left and --top are the room for the case around the keys.
   .keypad-board {
-    --pitch: min(4.5rem, calc(100cqw / 7.5));
+    --cols: 7.5;
+    --rows: 5.7;
+    --left: 0;
+    --top: 0;
+    --pitch: min(4.5rem, calc(100cqw / var(--cols)));
     --u: calc(var(--pitch) * 0.93);
     --gap: calc(var(--pitch) * 0.07);
     position: relative;
     flex-shrink: 0;
-    width: calc(var(--pitch) * 7.5 - var(--gap));
-    height: calc(var(--pitch) * 5.7 - var(--gap));
+    width: calc(var(--pitch) * var(--cols) - var(--gap));
+    height: calc(var(--pitch) * var(--rows) - var(--gap));
+  }
+
+  // With the case and its parts (KeypadParts.vue).
+  .keypad-whole {
+    --cols: 8.45;
+    --rows: 7.25;
+    --left: 0.5;
+    --top: 1.27;
+    // The case is black in both themes: light tooltips, as in the dark theme.
+    --sk-ink: #f5f5f7;
+    --sk-canvas: #1c1c1e;
   }
 
   .keypad-board .key-place {
     position: absolute;
-    top: calc(var(--y) * var(--pitch));
-    left: calc(var(--x) * var(--pitch));
+    top: calc((var(--y) + var(--top)) * var(--pitch));
+    left: calc((var(--x) + var(--left)) * var(--pitch));
     width: calc(var(--w) * var(--pitch) - var(--gap));
     height: calc(var(--h) * var(--pitch) - var(--gap));
 

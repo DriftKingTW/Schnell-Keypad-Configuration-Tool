@@ -8,6 +8,49 @@
     "light": "淺色",
     "dark": "深色"
   },
+  "wholeKeypad": "完整鍵盤",
+  "parts": {
+    "screen": {
+      "name": "資訊螢幕",
+      "use": "顯示目前的佈局和鍵盤狀態"
+    },
+    "system1": {
+      "name": "系統鍵 1",
+      "use": "短按：切換一般／僅顯示鍵位模式\n長按：睡眠模式"
+    },
+    "system2": {
+      "name": "系統鍵 2",
+      "use": "短按：關閉螢幕顯示\n長按：鎖定模式"
+    },
+    "system3": {
+      "name": "系統鍵 3",
+      "use": "短按：切換藍牙／有線模式\n長按：切換一般／WiFi 模式"
+    },
+    "light": {
+      "name": "狀態指示燈",
+      "use": "藍色閃爍：等待藍牙連接\n綠色常亮：USB 已連接／充電中\n紅色閃爍：電池即將耗盡"
+    },
+    "toggle": {
+      "name": "左右撥動開關",
+      "use": "左右撥動：切換佈局\n單擊：回到佈局 0"
+    },
+    "battery": {
+      "name": "電池開關",
+      "use": "不接線使用時切到 ON"
+    },
+    "boot": {
+      "name": "Boot 按鈕",
+      "use": "更新韌體用：按住 Boot，再輕按 Reset"
+    },
+    "reset": {
+      "name": "Reset 按鈕",
+      "use": "重新啟動鍵盤"
+    },
+    "usb": {
+      "name": "USB-C",
+      "use": "連線、供電和充電"
+    }
+  },
   "keypadColors": "鍵盤顏色",
   "keycaps": "鍵帽",
   "keycapColors": {

@@ -1,4 +1,4 @@
-import { ref, watch, type Ref } from "vue";
+import { computed, ref, watch, type Ref } from "vue";
 
 // The colours the keypad ships in. They describe the user's own device, not a
 // config, so they stay in this browser and out of the exported file.
@@ -42,5 +42,12 @@ const capClass = (row: number, col: number) => {
   return white ? "cap-white" : "cap-black";
 };
 
-/** The keycap and knob colours the keypad is drawn in. */
-export const useKeypadColors = () => ({ keycaps, knob, capClass });
+// Draw the parts that cannot be configured too.
+const drawn = stored("keypadParts", ["keys", "whole"]);
+const wholeKeypad = computed({
+  get: () => drawn.value === "whole",
+  set: (whole) => (drawn.value = whole ? "whole" : "keys"),
+});
+
+/** How the keypad is drawn: its colours, and with its fixed parts or not. */
+export const useKeypadColors = () => ({ keycaps, knob, capClass, wholeKeypad });
