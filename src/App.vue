@@ -31,7 +31,7 @@ import KeypadColors from "@/components/KeypadColors.vue";
 import KeypadParts from "@/components/KeypadParts.vue";
 import RotaryEncoderEditor from "@/components/RotaryEncoderEditor.vue";
 import { useKeypadColors } from "@/composables/useKeypadColors";
-import { placeStyle, type Place } from "@/utils/keypadPlace";
+import { KEYBOARD_LAYOUT, placeStyle } from "@/utils/keypadPlace";
 import Tooltip from "@/components/Tooltip.vue";
 import MainTutorial from "@/components/MainTutorial.vue";
 import AppMenu from "@/components/AppMenu.vue";
@@ -50,6 +50,9 @@ import TTHelp from "@/components/TTHelp.vue";
 import DeviceConnection from "./components/DeviceConnection.vue";
 import DeviceInfo from "@/components/DeviceInfo.vue";
 import CloudConfigModal from "@/components/CloudConfigModal.vue";
+import KeyUsageModal from "@/components/KeyUsageModal.vue";
+import { useKeyUsage } from "@/composables/useKeyUsage";
+import ChartBarIcon from "icons/ChartBar.vue";
 import CheckCircleIcon from "icons/CheckCircle.vue";
 import AlertCircleIcon from "icons/AlertCircle.vue";
 import AlertIcon from "icons/Alert.vue";
@@ -71,8 +74,6 @@ type Coordinate = {
   col: number;
 };
 
-interface KeyPlace extends Coordinate, Place {}
-
 type Key = {
   keyStroke: number;
   keyInfo: string;
@@ -91,29 +92,6 @@ type ConfigJSONArray = ConfigJSONObject[];
 const ROWS = 5;
 const COLS = 7;
 const RE_LIST = [{ row: 4, col: 6 }];
-
-// Measured from the real keypad. The columns are staggered; the matrix has no
-// key at (0, 6), (2, 6) and (4, 5).
-const COLUMN_TOPS = [0.37, 0.37, 0.12, 0, 0.12, 0.25];
-const KEYBOARD_LAYOUT: KeyPlace[] = [
-  ...[0, 1, 2, 3].flatMap((row) =>
-    COLUMN_TOPS.map((top, col) => ({
-      row,
-      col,
-      x: col === 0 ? 0 : col + 0.5,
-      y: row + top,
-      w: col === 0 ? 1.5 : 1,
-    }))
-  ),
-  { row: 1, col: 6, x: 6.5, y: 0.25, h: 2 },
-  { row: 3, col: 6, x: 6.5, y: 2.25, h: 2 },
-  { row: 4, col: 0, x: 0, y: 4.52 },
-  { row: 4, col: 1, x: 1, y: 4.52 },
-  { row: 4, col: 2, x: 2.15, y: 4.58, tilt: -10 },
-  { row: 4, col: 3, x: 3.13, y: 4.38, w: 1.25, tilt: -10 },
-  { row: 4, col: 4, x: 4.52, y: 4.28, w: 1.5 },
-  { row: 4, col: 6, x: 6.12, y: 4.32, w: 1.38, h: 1.38 },
-];
 
 // Default objects
 const defaultKey: Key = readonly({
@@ -739,6 +717,10 @@ const openCloudModal = () => {
   showCloudModal.value = true;
 };
 
+// Key usage statistics.
+const { usageConsent } = useKeyUsage();
+const showUsage = ref(false);
+
 // Suggest the current layout's title as the default save name.
 const cloudSuggestedName = computed(
   () => configJsonArray[currentLayoutIndex.value]?.title || ""
@@ -962,6 +944,12 @@ initializeLayout();
           :label="$t('showOldVersions')"
           class="mt-3"
         />
+        <p
+          v-if="usageConsent"
+          class="mt-3 text-xs leading-relaxed text-ink-muted"
+        >
+          {{ $t("usage.beforeUpdate") }}
+        </p>
         <esp-web-install-button
           :manifest="manifestJSON"
           class="mt-4 block w-full text-ink-muted"
@@ -1036,6 +1024,18 @@ initializeLayout();
         <span class="sr-only lg:not-sr-only">
           {{ cloudUser ? $t("cloud.myConfigs") : $t("cloud.signIn") }}
         </span>
+      </button>
+
+      <!-- Key usage statistics -->
+      <button
+        type="button"
+        class="nav-item"
+        :title="$t('usage.title')"
+        data-testid="usage"
+        @click="showUsage = true"
+      >
+        <chart-bar-icon :size="20" />
+        <span class="sr-only lg:not-sr-only">{{ $t("usage.title") }}</span>
       </button>
 
       <button
@@ -1382,6 +1382,8 @@ initializeLayout();
       :suggestedName="cloudSuggestedName"
       @load="onCloudConfigLoad"
     />
+
+    <KeyUsageModal v-model:isOpen="showUsage" />
 
     <KeyInfoEditor
       ref="keyInfoEditor"

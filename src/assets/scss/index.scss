@@ -49,6 +49,15 @@
   --sk-key-hover: #f6f6f9;
   --sk-key-edge: #d9d9e0;
   --sk-key-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+
+  // Key usage, from a little to the most, and what reads on it.
+  --sk-heat-1: #d3eadd;
+  --sk-heat-2: #a0d2b5;
+  --sk-heat-3: #5fae84;
+  --sk-heat-4: #2a8058;
+  --sk-heat-5: #14523a;
+  --sk-on-heat-low: #1c1c1e;
+  --sk-on-heat-high: #ffffff;
 }
 
 .dark {
@@ -90,6 +99,14 @@
   --sk-key-hover: #363639;
   --sk-key-edge: #3a3a3c;
   --sk-key-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+
+  --sk-heat-1: #1b3a2d;
+  --sk-heat-2: #1f5a42;
+  --sk-heat-3: #2a805b;
+  --sk-heat-4: #4db685;
+  --sk-heat-5: #9be6c0;
+  --sk-on-heat-low: #ffffff;
+  --sk-on-heat-high: #1c1c1e;
 }
 
 // Registered as lengths, so v-slide's highlight can animate them.
