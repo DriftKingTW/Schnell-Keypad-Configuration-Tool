@@ -28,11 +28,7 @@ const blur = (e: KeyboardEvent) => (e.currentTarget as HTMLElement).blur();
         <strong class="block text-base font-semibold">
           {{ $t("ttHelp.title") }}
         </strong>
-        <span
-          v-for="use in ['hold', 'double', 'back']"
-          :key="use"
-          class="block"
-        >
+        <span v-for="use in ['hold', 'double']" :key="use" class="block">
           <strong class="block font-medium">
             {{ $t(`ttHelp.${use}.name`) }}
           </strong>
@@ -40,9 +36,7 @@ const blur = (e: KeyboardEvent) => (e.currentTarget as HTMLElement).blur();
         </span>
         <span class="block">
           <strong class="block font-medium">{{ $t("ttHelp.how") }}</strong>
-          <span class="block text-ink-soft">
-            1. {{ $t("ttHelp.step1") }}
-          </span>
+          <span class="block text-ink-soft"> 1. {{ $t("ttHelp.step1") }} </span>
           <span class="block text-ink-soft">
             2. {{ $t("ttHelp.step2", { target: $t("ttLayout") }) }}
           </span>
@@ -62,7 +56,9 @@ const blur = (e: KeyboardEvent) => (e.currentTarget as HTMLElement).blur();
 .tt-help-panel {
   visibility: hidden;
   opacity: 0;
-  transition: opacity 150ms, visibility 0s 150ms;
+  transition:
+    opacity 150ms,
+    visibility 0s 150ms;
 
   .tt-help:hover &,
   .tt-help:focus-within & {
