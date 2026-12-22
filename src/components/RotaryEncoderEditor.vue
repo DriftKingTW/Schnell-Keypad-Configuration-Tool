@@ -1,20 +1,13 @@
 <script setup lang="ts">
-import { ref, reactive, toRefs, readonly, nextTick, computed } from "vue";
+import { ref, reactive, toRefs, readonly, nextTick } from "vue";
 
-import KnobIcon from "icons/Knob.vue";
 import RotateRightIcon from "icons/RotateRight.vue";
 import RotateLeftIcon from "icons/RotateLeft.vue";
 import GestureTapIcon from "icons/GestureTap.vue";
-import {
-  getSpecialKeyCode,
-  checkSpecialKey,
-  asciiToEventCode,
-} from "./../utils/specialKeyHandler";
+import { getSpecialKeyCode } from "./../utils/specialKeyHandler";
 
-import AlphaMBoxIcon from "icons/AlphaMBox.vue";
-import ChevronDownIcon from "icons/ChevronDown.vue";
-import CheckIcon from "icons/Check.vue";
-import CloseIcon from "icons/Close.vue";
+import KeyInfoEditor from "@/components/KeyInfoEditor.vue";
+import Modal from "@/components/Modal.vue";
 
 type KeySize =
   | "1u"
@@ -90,10 +83,11 @@ const showrotaryEncoderModal = () => {
 };
 const closerotaryEncoderModal = () => {
   isShowrotaryEncoderModal.value = false;
+  resetKeyEditing();
 };
 
 // Refs declaration
-const macroFloatingEditorInput = ref<HTMLInputElement | null>(null);
+const keyInfoEditor = ref<InstanceType<typeof KeyInfoEditor> | null>(null);
 
 /**
  * Initialize current layout's data
@@ -170,8 +164,9 @@ const toggleActive = (index: number, reIndex: number = -1) => {
  *
  */
 const updateKey = (e: any) => {
-  // Do nothing if there's no key activited
-  if (!validateKeyLocation()) return;
+  // Do nothing if there's no key activited: Esc then closes the dialog
+  if (!validateKeyLocation() || currentREIndex.value === -1) return;
+  e.preventDefault();
 
   const specialKeyCode = getSpecialKeyCode(e.code);
 
@@ -200,13 +195,6 @@ const updateOutputData = () => {
     rotaryMap: reLayout[0].map((k) => k.keyStroke),
     rotaryInfo: reLayout[0].map((k) => k.keyInfo),
   };
-
-  // if configJsonArray has null value in between, add configJsonArray[0]'s value
-  for (let i = 0; i < configJsonArray.length; i++) {
-    if (configJsonArray[i] === null) {
-      configJsonArray[i] = JSON.parse(JSON.stringify(configJsonArray[0]));
-    }
-  }
 
   //save to localStorage
   outputJsonString.value = JSON.stringify(configJsonArray);
@@ -257,7 +245,6 @@ const saveKeyInfo = () => {
 const resetKeyEditing = () => {
   isEditingKeyInfo.value = false;
   isSelectingMacro.value = false;
-  showMacroMenu.value = false;
   macroIndex.value = -1;
 };
 
@@ -289,306 +276,148 @@ const updateKeyInfo = async (e: any, row: number, col: number) => {
   floatingEditor.y = Math.min(e.clientY, vh - editorHeight - margin);
 
   await nextTick();
-  macroFloatingEditorInput.value?.focus();
+  keyInfoEditor.value?.focus();
 };
 
-// Macro picker dropdown, matching the main key editor.
-const showMacroMenu = ref(false);
-const currentMacroIndex = computed(() => {
-  const t = editInfoText.value || "";
-  return t.startsWith("MACRO_") ? Number(t.slice(6)) : -1;
-});
-const macroPreview = (m: any) => {
-  if (!m) return "";
-  if (m.type === 0) {
-    return (m.keyStrokes || [])
-      .map((k: number) => {
-        const special = checkSpecialKey(k);
-        if (special !== "") return special;
-        const evt = asciiToEventCode(k);
-        if (evt !== "") return evt;
-        return String.fromCharCode(k);
-      })
-      .join(" + ");
-  }
-  return m.stringContent || "";
-};
 const assignMacroToKey = (idx: number) => {
   if (idx < 0) return;
   editInfoText.value = `MACRO_${idx}`;
   saveKeyInfo();
 };
 
+// The knob's three actions as laid out in the editor; `index` is their place in
+// rotaryMap / rotaryInfo.
+const actions = [
+  { index: 1, icon: RotateLeftIcon },
+  { index: 0, icon: GestureTapIcon },
+  { index: 2, icon: RotateRightIcon },
+];
+
+const isMacro = (key: Key) => key.keyInfo.startsWith("MACRO_");
+const macroName = (key: Key) =>
+  props.macros[Number(key.keyInfo.slice(6))]?.name ?? "NO MACRO";
+
 initializeLayout();
 </script>
 
 <template>
-  <div
+  <button
+    type="button"
+    class="knob"
+    :aria-label="$t('rotaryEncoderEditorTitle')"
     @click="showrotaryEncoderModal"
-    class="inline-block relative h-8"
+  ></button>
+
+  <Modal
+    :isOpen="isShowrotaryEncoderModal"
+    :title="$t('rotaryEncoderEditorTitle')"
+    @update:isOpen="closerotaryEncoderModal"
   >
-    <div class="knob"></div>
-    <!-- {{ $t("rotaryEncoderEditorTitle") }} -->
-  </div>
-  <!-- create a modal -->
-  <div
-    size="xl"
-    v-if="isShowrotaryEncoderModal"
-    class="fixed z-50 inset-0 flex items-center justify-center bg-black bg-opacity-50"
-  >
-    <div class="bg-white rounded-lg shadow-lg p-6 dark:bg-stone-800 min-w-xl">
-      <!-- header -->
-      <div class="flex justify-center text-neutral-700 dark:text-white mb-2">
-        <knob-icon :size="18" class="self-center mr-2" />
-        <h2 class="text-lg font-semibold">
-          {{ $t("rotaryEncoderEditorTitle") }}
-        </h2>
-      </div>
+    <template #body>
+      <p class="text-center text-sm text-ink-muted">
+        {{ $t("layout") }} {{ currentLayoutIndex }}
+        <template v-if="configTitles[currentLayoutIndex]">
+          · {{ configTitles[currentLayoutIndex] }}
+        </template>
+      </p>
 
-      <div class="flex justify-center">
-        <span class="text-neutral-700 dark:text-neutral-400">
-          {{ $t("layout") }} {{ currentLayoutIndex }} -
-          {{ configTitles[currentLayoutIndex] }}
-        </span>
-      </div>
-
-      <div
-        class="flex justify-center items-center my-4 outline-0 transition-all"
-        tabindex="0"
-        @keydown.prevent="updateKey($event)"
-      >
-        <span
-          class="inline-block key-btn key-w-1-5u"
-          :class="{
-            'key-btn-active': reLayout[0][1].active,
-          }"
-          @click="toggleActive(1, 0)"
-          @contextmenu="updateKeyInfo($event, 0, 1)"
+      <div class="keypad-tray mt-4 flex justify-center">
+        <div
+          class="keypad"
+          tabindex="0"
+          data-testid="knob-keys"
+          @keydown="updateKey($event)"
         >
-          <div class="truncate mx-2">
-            {{ reLayout[0][1].keyInfo === " " ? "∅" : reLayout[0][1].keyInfo }}
-            <div
-              class="text-sky-400 text-xs opacity-80 dark:opacity-60"
-              v-if="reLayout[0][1].keyInfo.startsWith('MACRO_')"
+          <div class="key-row">
+            <span
+              v-for="{ index, icon } in actions"
+              :key="index"
+              class="key-btn key-w-1-5u"
+              :class="{ 'key-btn-active': reLayout[0][index].active }"
+              @click="toggleActive(index, 0)"
+              @contextmenu="updateKeyInfo($event, 0, index)"
             >
-              {{ props.macros[Number(reLayout[0][1].keyInfo.slice(6))].name }}
-            </div>
-            <div v-else class="text-xs opacity-80 dark:opacity-60">
-              {{
-                reLayout[0][1].keyStroke === 0 ? "∅" : reLayout[0][1].keyStroke
-              }}
-            </div>
-          </div>
-
-          <div class="flex justify-end">
-            <rotate-left-icon
-              :size="18"
-              class="self-center justify-center mx-2 text-neutral-500"
-            />
-          </div>
-        </span>
-
-        <span
-          class="inline-block key-btn key-w-1-5u"
-          :class="{
-            'key-btn-active': reLayout[0][0].active,
-          }"
-          @click="toggleActive(0, 0)"
-          @contextmenu="updateKeyInfo($event, 0, 0)"
-        >
-          <div class="truncate mx-2">
-            {{ reLayout[0][0].keyInfo === " " ? "∅" : reLayout[0][0].keyInfo }}
-            <div
-              class="text-sky-400 text-xs opacity-80 dark:opacity-60"
-              v-if="reLayout[0][0].keyInfo.startsWith('MACRO_')"
-            >
-              {{ props.macros[Number(reLayout[0][0].keyInfo.slice(6))].name }}
-            </div>
-            <div v-else class="text-xs opacity-80 dark:opacity-60">
-              {{
-                reLayout[0][0].keyStroke === 0 ? "∅" : reLayout[0][0].keyStroke
-              }}
-            </div>
-          </div>
-          <div class="flex justify-end">
-            <gesture-tap-icon
-              :size="18"
-              class="self-center justify-center mx-2 text-neutral-500"
-            />
-          </div>
-        </span>
-
-        <span
-          class="inline-block key-btn key-w-1-5u"
-          :class="{
-            'key-btn-active': reLayout[0][2].active,
-          }"
-          @click="toggleActive(2, 0)"
-          @contextmenu="updateKeyInfo($event, 0, 2)"
-        >
-          <div class="truncate mx-2">
-            {{ reLayout[0][2].keyInfo === " " ? "∅" : reLayout[0][2].keyInfo }}
-            <div
-              class="text-sky-400 text-xs opacity-80 dark:opacity-60"
-              v-if="reLayout[0][2].keyInfo.startsWith('MACRO_')"
-            >
-              {{ props.macros[Number(reLayout[0][2].keyInfo.slice(6))].name }}
-            </div>
-            <div v-else class="text-xs opacity-80 dark:opacity-60">
-              {{
-                reLayout[0][2].keyStroke === 0 ? "∅" : reLayout[0][2].keyStroke
-              }}
-            </div>
-          </div>
-          <div class="flex justify-end">
-            <rotate-right-icon
-              :size="18"
-              class="self-center justify-center mx-2 text-neutral-500"
-            />
-          </div>
-        </span>
-      </div>
-
-      <div class="flex justify-center">
-        <button
-          @click="closerotaryEncoderModal"
-          type="button"
-          class="btn btn-export"
-        >
-          {{ $t("finish") }}
-        </button>
-      </div>
-    </div>
-
-    <transition
-      enter-active-class="duration-300 ease-out"
-      enter-from-class="transform opacity-0"
-      enter-to-class="opacity-100"
-      leave-active-class="duration-200 ease-in"
-      leave-from-class="opacity-100"
-      leave-to-class="transform opacity-0"
-    >
-      <div
-        v-show="isEditingKeyInfo"
-        class="floating-editor"
-        :style="`${
-          floatingEditor.floatLeft
-            ? `right: ${floatingEditor.x}px;`
-            : `left: ${floatingEditor.x}px;`
-        } top: ${floatingEditor.y}px;`"
-      >
-        <input
-          type="text"
-          ref="macroFloatingEditorInput"
-          name="macroFloatingEditorInput"
-          v-model="editInfoText"
-          id="floating-editor"
-          @keyup.enter="saveKeyInfo"
-          @keydown.esc="resetKeyEditing"
-        />
-        <button type="button" class="btn btn-export flex" @click="saveKeyInfo">
-          <check-icon :size="18" class="self-center" />
-        </button>
-        <div class="relative flex">
-          <button
-            type="button"
-            class="btn btn-export flex items-center"
-            @click="showMacroMenu = !showMacroMenu"
-          >
-            <alpha-m-box-icon :size="18" class="self-center" />
-            <chevron-down-icon :size="16" class="self-center" />
-          </button>
-
-          <template v-if="showMacroMenu">
-            <div
-              class="fixed inset-0 z-10"
-              @click="showMacroMenu = false"
-            ></div>
-            <div
-              class="absolute right-0 top-full mt-1 z-20 w-64 max-h-72 overflow-auto rounded-md bg-white dark:bg-stone-800 shadow-lg ring-1 ring-black ring-opacity-5 py-1 text-left text-gray-800 dark:text-gray-100"
-            >
-              <button
-                v-for="(m, i) in props.macros"
-                :key="i"
-                type="button"
-                class="w-full text-left px-4 py-3"
-                :class="
-                  i === currentMacroIndex
-                    ? 'bg-cyan-600'
-                    : 'hover:bg-gray-100 dark:hover:bg-stone-700'
-                "
-                @click="
-                  assignMacroToKey(i);
-                  showMacroMenu = false;
-                "
-              >
-                <div
-                  class="text-sm font-medium"
-                  :class="
-                    i === currentMacroIndex
-                      ? 'text-white'
-                      : 'text-gray-500 dark:text-gray-400'
-                  "
-                >
-                  {{ (m as any).name || `Macro ${i}` }}
+              <div class="key-label">
+                <div class="truncate">
+                  {{
+                    reLayout[0][index].keyInfo === " "
+                      ? "∅"
+                      : reLayout[0][index].keyInfo
+                  }}
                 </div>
                 <div
-                  class="text-xs truncate"
-                  :class="
-                    i === currentMacroIndex
-                      ? 'text-cyan-100'
-                      : 'text-amber-600 dark:text-amber-400'
-                  "
+                  class="key-sub"
+                  :class="isMacro(reLayout[0][index]) ? 'text-info' : ''"
                 >
-                  {{ macroPreview(m) || "—" }}
+                  {{
+                    isMacro(reLayout[0][index])
+                      ? macroName(reLayout[0][index])
+                      : reLayout[0][index].keyStroke || "∅"
+                  }}
                 </div>
-              </button>
-              <div
-                v-if="props.macros.length === 0"
-                class="px-3 py-2 text-sm text-gray-500 dark:text-gray-400"
-              >
-                —
+                <component
+                  :is="icon"
+                  :size="16"
+                  class="mt-auto self-end opacity-60"
+                />
               </div>
-            </div>
-          </template>
+            </span>
+          </div>
         </div>
-        <button
-          type="button"
-          class="btn btn-cancel flex"
-          @click="resetKeyEditing"
-        >
-          <close-icon :size="18" class="self-center" />
-        </button>
       </div>
-    </transition>
-  </div>
+    </template>
+    <template #footer>
+      <button
+        type="button"
+        class="btn-primary"
+        @click="closerotaryEncoderModal"
+      >
+        {{ $t("finish") }}
+      </button>
+    </template>
+  </Modal>
+
+  <KeyInfoEditor
+    ref="keyInfoEditor"
+    v-model="editInfoText"
+    :open="isEditingKeyInfo"
+    :position="floatingEditor"
+    :macros="props.macros"
+    @save="saveKeyInfo"
+    @cancel="resetKeyEditing"
+    @assign-macro="assignMacroToKey"
+  />
 </template>
 
 <style scoped lang="scss">
-// Rotary-encoder specific styles. The shared keycap classes (.key-btn,
-// .key-w-1-5u, etc.) live in assets/scss/index.scss.
+// The knob on the keypad: round, with a dot as its indicator. The shared keycap
+// styles live in assets/scss/index.scss.
 .knob {
-  // Knob figure (white keycap-style circle with a dot indicator), matching
-  // the outlined keycaps.
-  @apply w-20 h-20 m-1 cursor-pointer rounded-full bg-white border border-stone-300 shadow-sm
-  dark:bg-neutral-700 dark:border-neutral-600;
-  &:hover {
-    @apply bg-stone-100 border-stone-400 dark:bg-neutral-600 dark:border-neutral-500;
-  }
-  &:before {
-    content: " ";
-    position: absolute;
-    right: calc(50% - 0.5rem);
-    margin-top: 0.5rem;
-    z-index: 1;
-    background: inherit;
-    color: inherit;
-    @apply rounded-full w-4 h-4 bg-neutral-300 dark:bg-neutral-600;
-  }
-}
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--u) * 1.25);
+  height: calc(var(--u) * 1.25);
+  border: 1px solid var(--sk-key-edge);
+  border-radius: 9999px;
+  background-color: var(--sk-key);
+  box-shadow: var(--sk-key-shadow);
 
-.knob-active {
-  @apply bg-amber-300
-  dark:bg-amber-400 dark:hover:bg-amber-500 dark:text-neutral-900;
+  &:hover {
+    background-color: var(--sk-key-hover);
+  }
+  &:active {
+    transform: scale(0.96);
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    top: 12%;
+    left: 50%;
+    width: 18%;
+    height: 18%;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background-color: var(--sk-line-strong);
+  }
 }
 </style>

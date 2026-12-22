@@ -12,13 +12,14 @@ import { useI18n } from "vue-i18n";
 import "esp-web-tools/dist/web/install-button";
 
 import "vue3-json-viewer/dist/vue3-json-viewer.css";
-import CheckIcon from "icons/Check.vue";
-import CloseIcon from "icons/Close.vue";
 import TrayArrowDownIcon from "icons/TrayArrowDown.vue";
-import AlphaMBoxIcon from "icons/AlphaMBox.vue";
 import ExportIcon from "icons/Export.vue";
 import FunctionIcon from "icons/Function.vue";
 import CloudUploadIcon from "icons/CloudUpload.vue";
+import AccountOutlineIcon from "icons/AccountOutline.vue";
+import EraserIcon from "icons/Eraser.vue";
+import RestoreIcon from "icons/Restore.vue";
+import SwapHorizontalIcon from "icons/SwapHorizontal.vue";
 import ContentCopyIcon from "icons/ContentCopy.vue";
 import HeartIcon from "icons/Heart.vue";
 import GithubIcon from "icons/Github.vue";
@@ -29,7 +30,9 @@ import MacrosEditor from "@/components/MacrosEditor.vue";
 import RotaryEncoderEditor from "@/components/RotaryEncoderEditor.vue";
 import Tooltip from "@/components/Tooltip.vue";
 import MainTutorial from "@/components/MainTutorial.vue";
-import DarkModeButton from "@/components/DarkModeButton.vue";
+import AppMenu from "@/components/AppMenu.vue";
+import KeyInfoEditor from "@/components/KeyInfoEditor.vue";
+import SettingsMenu from "@/components/SettingsMenu.vue";
 
 import {
   getSpecialKeyCode,
@@ -41,9 +44,6 @@ import { key } from "./store";
 import ToggleCheckbox from "@/components/ToggleCheckbox.vue";
 import DeviceConnection from "./components/DeviceConnection.vue";
 import CloudConfigModal from "@/components/CloudConfigModal.vue";
-import AccountIcon from "icons/Account.vue";
-import ChevronDownIcon from "icons/ChevronDown.vue";
-import TranslateIcon from "icons/Translate.vue";
 import CheckCircleIcon from "icons/CheckCircle.vue";
 import AlertCircleIcon from "icons/AlertCircle.vue";
 import AlertIcon from "icons/Alert.vue";
@@ -181,7 +181,7 @@ const combinedConfig = reactive({
 });
 
 // Refs declaration
-const floatingEditorInput = ref<HTMLInputElement | null>(null);
+const keyInfoEditor = ref<InstanceType<typeof KeyInfoEditor> | null>(null);
 
 // Load saved data in localStorage
 const savedData = localStorage.getItem("keyconfig");
@@ -192,10 +192,6 @@ if (savedData) {
 showTutorial.value = localStorage.getItem("showOnStart") !== "false";
 
 // Computed
-
-const darkMode = computed(() => {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-});
 
 const manifestJSON = computed(() => {
   return (
@@ -346,6 +342,15 @@ const initializeLayout = (reset: boolean = false) => {
 };
 
 /**
+ * Switch to another layout
+ *
+ */
+const selectLayout = (index: number) => {
+  currentLayoutIndex.value = index;
+  initializeLayout();
+};
+
+/**
  * Toggle key button's active state
  *
  */
@@ -423,7 +428,7 @@ const updateKeyInfo = async (e: any, row: number, col: number) => {
   floatingEditor.y = Math.min(e.clientY, vh - editorHeight - margin);
 
   await nextTick();
-  floatingEditorInput.value?.focus();
+  keyInfoEditor.value?.focus();
 };
 
 /**
@@ -628,16 +633,6 @@ const exportCombinedConfig = () => {
 };
 
 /**
- * Update page title after changing the language
- *
- */
-const updatePageTitle = () => {
-  document.title = i18n.t("navTitle");
-  // Remember the user's language choice across visits.
-  localStorage.setItem("locale", i18n.locale.value);
-};
-
-/**
  * Log the uploaded file to the console
  * @param {event} Event The file upload event
  */
@@ -686,8 +681,7 @@ const applyKeyConfig = (json: any) => {
   macros.push(...json.macros);
   macroComponentKey.value++;
 
-  rotaryEncoder.length = 0;
-  rotaryEncoder.push(...json.onBoardRotaryEncoder);
+  setKnobs(json.onBoardRotaryEncoder ?? []);
   rotaryEncoderComponentKey.value++;
 
   initializeLayout();
@@ -713,60 +707,6 @@ const onSerialConfigRead = (configJsonString: string) => {
       type: "danger",
     });
   }
-};
-
-// Firmware controls (version + install) collapsed into a header dropdown.
-const showFirmwareMenu = ref(false);
-// Copy / download config actions collapsed into an "Export" dropdown.
-const showExportMenu = ref(false);
-// Macro picker dropdown in the floating key editor.
-const showMacroMenu = ref(false);
-// Index of the macro currently assigned to the key being edited (-1 if none),
-// so the picker can highlight it.
-const currentMacroIndex = computed(() => {
-  const t = editInfoText.value || "";
-  return t.startsWith("MACRO_") ? Number(t.slice(6)) : -1;
-});
-
-// One-line preview of a macro's content for the picker: the key combo for
-// keystroke macros, or the string for text macros.
-const macroPreview = (m: any) => {
-  if (!m) return "";
-  if (m.type === 0) {
-    return (m.keyStrokes || [])
-      .map((k: number) => {
-        const special = checkSpecialKey(k);
-        if (special !== "") return special;
-        const evt = asciiToEventCode(k);
-        if (evt !== "") return evt;
-        // Printable characters (e.g. punctuation like ";") that the lookups
-        // above don't cover — fall back to the character itself.
-        return String.fromCharCode(k);
-      })
-      .join(" + ");
-  }
-  return m.stringContent || "";
-};
-
-// Language selector as a dropdown.
-const languages = [
-  { value: "en-US", label: "English" },
-  { value: "zh-TW", label: "中文（繁體）" },
-  { value: "zh-CN", label: "中文（简体）" },
-];
-const showLangMenu = ref(false);
-const currentLangLabel = computed(() => {
-  const loc = i18n.locale.value;
-  const exact = languages.find((l) => l.value === loc);
-  if (exact) return exact.label;
-  if (loc.startsWith("zh-TW")) return "中文（繁體）";
-  if (loc.startsWith("zh-CN")) return "中文（简体）";
-  return "English";
-});
-const setLocale = (value: string) => {
-  i18n.locale.value = value;
-  showLangMenu.value = false;
-  updatePageTitle();
 };
 
 // Cloud (Supabase) saved configurations.
@@ -803,11 +743,12 @@ const loadMacrosConfigFile = (event: any) => {
 };
 
 /**
- * Show drag'n drop overlay
+ * Show the drop overlay while a file is dragged over the page (not while
+ * macros are being reordered, which is a drag too)
  *
  */
-const dragover = () => {
-  isDragging.value = true;
+const onDragEnter = (e: DragEvent) => {
+  if (e.dataTransfer?.types.includes("Files")) isDragging.value = true;
 };
 
 /**
@@ -823,7 +764,57 @@ const updateMacro = (macros: any) => {
   updateOutputData();
 };
 
-const updaterotaryEncoder = (rotaryEncoder: any) => {
+/**
+ * Follow the macros to their new numbers, on the keys and the knob of every
+ * layout. A key whose macro was removed is emptied.
+ * @param {number[]} numbers - New number of each macro, -1 if removed
+ */
+const renumberMacros = (numbers: number[]) => {
+  const follow = (codes: number[], infos: string[]) =>
+    infos.forEach((info, i) => {
+      const number = numbers[Number(/^MACRO_(\d+)$/.exec(info)?.[1])];
+      if (number === undefined) return;
+      infos[i] = number < 0 ? defaultKey.keyInfo : `MACRO_${number}`;
+      if (number < 0) codes[i] = defaultKey.keyStroke;
+    });
+
+  configJsonArray.forEach(({ keymap, keyInfo }) =>
+    keyInfo.forEach((infos, row) => follow(keymap[row], infos))
+  );
+  rotaryEncoder.forEach((knob: any) => follow(knob.rotaryMap, knob.rotaryInfo));
+  // Show the current layout again, from the updated data
+  initializeLayout();
+};
+
+/**
+ * Keep the knob entries, one per layout. A layout without one gets its own press
+ * key (it is in the key matrix too) and turns like the first layout: the
+ * firmware reads the entry by layout index and does not check that it is there.
+ */
+const setKnobs = (entries: any[]) => {
+  const { row, col } = RE_LIST[0];
+  const first = entries.find(Boolean);
+  const count = Math.max(entries.length, configJsonArray.length);
+  const complete = Array.from({ length: count }, (_, i) => {
+    if (entries[i]) return entries[i];
+    const config = configJsonArray[i];
+    const turns = config && first;
+    return {
+      rotaryMap: [
+        config?.keymap[row][col] ?? 0,
+        ...(turns?.rotaryMap.slice(1) ?? [0, 0]),
+      ],
+      rotaryInfo: [
+        config?.keyInfo[row][col] ?? " ",
+        ...(turns?.rotaryInfo.slice(1) ?? [" ", " "]),
+      ],
+    };
+  });
+  rotaryEncoder.splice(0, rotaryEncoder.length, ...complete);
+};
+
+const updaterotaryEncoder = (entries: any[]) => {
+  setKnobs(JSON.parse(JSON.stringify(entries)));
   const data = JSON.parse(JSON.stringify(rotaryEncoder));
   // Map rotary encoder button data to default key matrix
   combinedConfig.onBoardRotaryEncoder = data;
@@ -858,7 +849,7 @@ const checkSpecialFunctionKey = (keyInfo: string) => {
   };
   if (keyInfo === "FN") {
     result.isSpecialKey = true;
-    result.color = "text-lime-500";
+    result.color = "text-success";
     result.specialKeyText = "FN";
     return result;
   }
@@ -867,18 +858,18 @@ const checkSpecialFunctionKey = (keyInfo: string) => {
     if (combinedConfig.macros[macroIndex]) {
       const { name } = combinedConfig.macros[macroIndex];
       result.isSpecialKey = true;
-      result.color = "text-sky-400";
+      result.color = "text-info";
       result.specialKeyText = `${name}`;
     } else {
       result.isSpecialKey = true;
-      result.color = "text-sky-400";
+      result.color = "text-info";
       result.specialKeyText = `NO MACRO`;
     }
     return result;
   }
   if (keyInfo.startsWith("TT_")) {
     result.isSpecialKey = true;
-    result.color = "text-orange-400";
+    result.color = "text-warning";
     result.specialKeyText = `TT ⇆ L${keyInfo.slice(3)}`;
     return result;
   }
@@ -886,225 +877,437 @@ const checkSpecialFunctionKey = (keyInfo: string) => {
 };
 
 initializeApp();
+setKnobs(JSON.parse(localStorage.getItem("rotaryEncoder") ?? "[]"));
 initializeLayout();
 </script>
 
 <template>
-  <div class="w-screen h-screen dark:[color-scheme:dark] flex flex-col">
-    <!-- Navbar -->
-    <div
-      id="nav"
-      class="bg-stone-600 w-full h-16 text-white dark:bg-stone-800"
-      style="min-width: 600px"
+  <div
+    class="flex min-h-screen flex-col items-center bg-canvas text-ink"
+    @dragenter="onDragEnter"
+  >
+    <!-- Navigation: a glass bar that stays at the top (icons only below lg).
+         Its margins and width line up with the cards in <main>. -->
+    <nav
+      class="glass-nav sticky top-3 z-30 mt-3 flex h-14 w-[calc(100%-2rem)] max-w-[1232px] shrink-0 items-center gap-1 rounded-full pl-5 pr-2 sm:w-[calc(100%-3rem)]"
     >
-      <div
-        class="container mx-auto h-full flex items-center justify-between px-4"
+      <div class="mr-auto flex items-center gap-2.5">
+        <img
+          :src="`${baseUrl}logo_dark.svg`"
+          alt=""
+          class="h-6 w-auto invert dark:invert-0"
+        />
+        <span
+          class="brand-font sr-only translate-y-px whitespace-nowrap text-xl tracking-wide sm:not-sr-only"
+        >
+          Schnell 32
+        </span>
+      </div>
+
+      <!-- Firmware: version + old versions + install -->
+      <AppMenu
+        class="sm:relative"
+        data-tour="firmware"
+        panel-class="nav-menu p-4"
       >
-        <!-- Left: app identity -->
-        <div class="flex items-center gap-2">
-          <img
-            :src="`${baseUrl}logo_dark.svg`"
-            alt=""
-            class="h-6 w-auto"
-          />
-          <span
-            class="text-2xl tracking-wide brand-font whitespace-nowrap translate-y-[2px]"
+        <template #trigger="{ open, toggle }">
+          <button
+            type="button"
+            class="nav-item"
+            :title="$t('firmwareInstall')"
+            :aria-expanded="open"
+            @click="toggle"
           >
-            Schnell 32
-          </span>
-        </div>
-
-        <!-- Right: preferences + account -->
-        <div class="flex items-center gap-2">
-          <!-- Firmware dropdown: version + old versions + install -->
-          <div class="relative" data-tour="firmware">
-            <button
-              class="btn btn-install flex items-center"
-              @click="showFirmwareMenu = !showFirmwareMenu"
-            >
-              <tray-arrow-down-icon :size="18" class="self-center mr-2" />
+            <tray-arrow-down-icon :size="20" />
+            <span class="sr-only lg:not-sr-only">
               {{ $t("firmwareInstall") }}
-              <chevron-down-icon :size="18" class="self-center ml-1" />
-            </button>
+            </span>
+          </button>
+        </template>
 
-            <template v-if="showFirmwareMenu">
-              <!-- click-away backdrop -->
-              <div
-                class="fixed inset-0 z-10"
-                @click="showFirmwareMenu = false"
-              ></div>
-              <div
-                class="absolute right-0 mt-1 z-20 w-60 rounded-md bg-white dark:bg-stone-800 shadow-lg ring-1 ring-black ring-opacity-5 p-3 text-gray-800 dark:text-gray-100"
+        <label class="flex flex-col gap-2">
+          <span class="field-label">{{ $t("version") }}</span>
+          <select v-model="firmwareVersion" class="field w-full">
+            <option
+              v-for="opt in firmwareVersions"
+              :key="opt.value"
+              :value="opt.value"
+            >
+              {{ opt.label }}
+            </option>
+          </select>
+        </label>
+        <ToggleCheckbox
+          v-model="showOldVersions"
+          :label="$t('showOldVersions')"
+          class="mt-3"
+        />
+        <esp-web-install-button
+          :manifest="manifestJSON"
+          class="mt-4 block w-full text-ink-muted"
+        >
+          <button slot="activate" type="button" class="btn-primary w-full">
+            <tray-arrow-down-icon :size="18" />
+            {{ $t("firmwareInstall") }}
+          </button>
+          <span slot="unsupported">
+            Ah snap, your browser doesn't have Web Serial support!
+          </span>
+          <span slot="not-allowed">
+            Ah snap, you are not allowed to use this on HTTP!
+          </span>
+        </esp-web-install-button>
+      </AppMenu>
+
+      <!-- Export config (copy / download) -->
+      <AppMenu
+        class="sm:relative"
+        data-tour="export"
+        panel-class="nav-menu p-1.5"
+      >
+        <template #trigger="{ open, toggle }">
+          <button
+            type="button"
+            class="nav-item"
+            :title="$t('exportConfig')"
+            :aria-expanded="open"
+            @click="toggle"
+          >
+            <export-icon :size="20" />
+            <span class="sr-only lg:not-sr-only">{{ $t("exportConfig") }}</span>
+          </button>
+        </template>
+        <template #default="{ close }">
+          <button
+            type="button"
+            class="menu-item"
+            @click="
+              copyCombinedConfig();
+              close();
+            "
+          >
+            <content-copy-icon :size="18" />
+            {{ $t("copyCombinedJSONConfig") }}
+          </button>
+          <button
+            type="button"
+            class="menu-item"
+            @click="
+              exportCombinedConfig();
+              close();
+            "
+          >
+            <export-icon :size="18" />
+            {{ $t("exportCombinedJSONConfig") }}
+          </button>
+        </template>
+      </AppMenu>
+
+      <!-- Cloud saved configurations (Supabase) -->
+      <button
+        v-if="isSupabaseEnabled"
+        type="button"
+        data-tour="cloud"
+        class="nav-item"
+        :title="$t('cloud.title')"
+        @click="openCloudModal"
+      >
+        <account-outline-icon :size="20" />
+        <span class="sr-only lg:not-sr-only">
+          {{ cloudUser ? $t("cloud.myConfigs") : $t("cloud.signIn") }}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        data-tour="replay"
+        class="nav-item"
+        :title="$t('tutorial.buttonShow')"
+        @click="showTutorial = !showTutorial"
+      >
+        <book-open-variant-icon :size="20" />
+        <span class="sr-only lg:not-sr-only">
+          {{ $t("tutorial.buttonShow") }}
+        </span>
+      </button>
+
+      <SettingsMenu class="sm:relative" />
+    </nav>
+
+    <main
+      class="flex w-full max-w-[1280px] flex-1 flex-col gap-4 px-4 pb-6 pt-5 sm:px-6 sm:pt-6"
+    >
+      <header class="flex flex-wrap items-center justify-between gap-3">
+        <h1
+          class="text-[34px] font-bold leading-tight tracking-tight sm:text-3xl"
+        >
+          {{ $t("keymapTitle") }}
+        </h1>
+        <!-- Files can be dropped anywhere on the page; this says so. -->
+        <p
+          class="hidden items-center gap-2 rounded-full border border-dashed border-line-strong px-4 py-1.5 text-sm text-ink-muted sm:flex"
+        >
+          <cloud-upload-icon :size="18" />
+          {{ $t("dragDrop") }}
+        </p>
+      </header>
+
+      <DeviceConnection
+        :configString="configToSerialData"
+        @config-read="onSerialConfigRead"
+      />
+
+      <div
+        class="grid gap-4 xl:grid-cols-[minmax(39rem,1fr)_minmax(0,26rem)] xl:items-stretch"
+      >
+        <!-- Key Editor -->
+        <section class="panel min-w-0">
+          <div id="toolbar" class="space-y-3">
+            <div class="flex flex-wrap items-end gap-3">
+              <label class="flex min-w-[10rem] flex-1 flex-col gap-2">
+                <span class="field-label">{{ $t("layoutTitle") }}</span>
+                <input
+                  v-if="configJsonArray[currentLayoutIndex]"
+                  v-model="configJsonArray[currentLayoutIndex].title"
+                  type="text"
+                  name="title"
+                  :placeholder="$t('newLayout')"
+                  class="field w-full"
+                  @input="updateOutputData"
+                />
+              </label>
+              <fieldset class="min-w-0 basis-full sm:basis-auto">
+                <legend class="field-label mb-2">{{ $t("layout") }}</legend>
+                <div v-slide class="segmented">
+                  <button
+                    v-for="(_, i) in 10"
+                    :key="i"
+                    type="button"
+                    class="segment min-w-0 flex-1 !px-0 tabular-nums sm:w-9 sm:flex-none"
+                    :aria-pressed="currentLayoutIndex === i"
+                    :aria-label="`${$t('layout')} ${i}`"
+                    :title="keyMapTitles[i] || undefined"
+                    @click="selectLayout(i)"
+                  >
+                    {{ i }}
+                  </button>
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                name="assign_fn_key"
+                class="btn"
+                @click="assignFnKey"
               >
-                <label class="block text-sm font-medium mb-1 !mx-0">
-                  {{ $t("version") }}
-                </label>
+                <function-icon :size="18" />
+                {{ $t("assignFnKey") }}
+              </button>
+              <button
+                type="button"
+                name="reset_key"
+                class="btn"
+                :aria-pressed="resetKeyMode"
+                @click="resetKey"
+              >
+                <eraser-icon :size="18" />
+                {{ $t("resetKey") }}
+              </button>
+              <button
+                type="button"
+                name="reset"
+                class="btn btn-danger"
+                @click="initializeLayout(true)"
+              >
+                <restore-icon :size="18" />
+                {{ $t("resetLayout") }}
+              </button>
+            </div>
+
+            <div
+              class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-panel bg-surface-subtle p-3"
+            >
+              <label
+                class="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center"
+              >
+                <span class="field-label whitespace-nowrap">
+                  {{ $t("ttLayout") }}
+                </span>
                 <select
-                  v-model="firmwareVersion"
-                  class="w-full rounded-md border border-gray-300 dark:border-stone-600 bg-white dark:bg-stone-700 px-2 py-1 text-sm !m-0"
+                  v-model="ttLayoutIndex"
+                  name="set_tt_layout"
+                  class="field w-full min-w-0 truncate sm:w-52"
                 >
-                  <option v-for="opt in firmwareVersions" :value="opt.value">
-                    {{ opt.label }}
+                  <option v-for="(_, i) in 10" :key="i" :value="i">
+                    {{ $t("layout") }} {{ i }} :
+                    {{
+                      configJsonArray[i] ? configJsonArray[i].title : "No Layout"
+                    }}
                   </option>
                 </select>
-                <div class="mt-3">
-                  <ToggleCheckbox
-                    v-model="showOldVersions"
-                    :label="$t('showOldVersions')"
-                    small
-                  />
-                </div>
+              </label>
+              <ToggleCheckbox
+                v-model="isGlobalTTKey"
+                :label="$t('isGlobalTTKey')"
+                @change="updateOutputData"
+              />
+              <button
+                type="button"
+                name="assign_tt_key"
+                class="btn sm:ml-auto"
+                @click="assignTTKey"
+              >
+                <swap-horizontal-icon :size="18" />
+                {{ $t("assignTTKey") }}
+              </button>
+            </div>
+          </div>
 
-                <esp-web-install-button
-                  :manifest="manifestJSON"
-                  class="mt-3"
-                  style="display: block; width: 100%"
-                >
-                  <button
-                    slot="activate"
-                    type="button"
-                    class="btn btn-install w-full flex justify-center !m-0"
+          <div class="keypad-tray mt-4 flex justify-center">
+            <!-- The keys stay spans: as buttons they would be clicked by the
+                 Space and Enter that are being assigned to them. -->
+            <div
+              id="keymap"
+              class="keypad"
+              tabindex="0"
+              @keydown="updateKey($event)"
+            >
+              <div v-for="(_, row) in layout" :key="row" class="key-row">
+                <template v-for="(key, col) in layout[row]" :key="col">
+                  <span
+                    v-if="!key.dummy && key.keySize !== 'rotary'"
+                    class="key-btn"
+                    :class="{
+                      'key-btn-active': key.active,
+                      'key-w-1-25u': key.keySize === 'w-1.25u',
+                      'key-w-1-5u': key.keySize === 'w-1.5u',
+                      'key-w-2u': key.keySize === 'w-2u',
+                      'key-h-1-25u': key.keySize === 'h-1.25u',
+                      'key-h-1-5u': key.keySize === 'h-1.5u',
+                      'key-h-2u': key.keySize === 'h-2u',
+                    }"
+                    @click="toggleActive(row, col)"
+                    @contextmenu="updateKeyInfo($event, row, col)"
                   >
-                    <tray-arrow-down-icon :size="18" class="self-center mr-2" />
-                    {{ $t("firmwareInstall") }}
-                  </button>
-                  <span slot="unsupported">
-                    Ah snap, your browser doesn't have Web Serial support!
+                    <Tooltip
+                      :tooltip-text="
+                        checkSpecialKey(key.keyStroke) ||
+                        asciiToEventCode(key.keyStroke) ||
+                        '∅'
+                      "
+                      class="h-full"
+                    >
+                      <div class="key-label">
+                        <div class="truncate">
+                          {{ key.keyInfo === " " ? "∅" : key.keyInfo }}
+                        </div>
+                        <div
+                          class="key-sub"
+                          :class="checkSpecialFunctionKey(key.keyInfo).color"
+                        >
+                          {{
+                            checkSpecialFunctionKey(key.keyInfo).isSpecialKey
+                              ? checkSpecialFunctionKey(key.keyInfo)
+                                  .specialKeyText
+                              : key.keyStroke
+                          }}
+                        </div>
+                      </div>
+                    </Tooltip>
                   </span>
-                  <span slot="not-allowed">
-                    Ah snap, you are not allowed to use this on HTTP!
-                  </span>
-                </esp-web-install-button>
+                  <RotaryEncoderEditor
+                    v-else-if="!key.dummy && key.keySize === 'rotary'"
+                    :key="rotaryEncoderComponentKey"
+                    :configTitles="keyMapTitles"
+                    :rotaryEncoder="rotaryEncoder"
+                    :currentLayoutIndex="currentLayoutIndex"
+                    :macros="combinedConfig.macros"
+                    @update-rotary-encoder="updaterotaryEncoder"
+                  />
+                </template>
               </div>
-            </template>
+            </div>
           </div>
+        </section>
 
-          <!-- Cloud saved configurations (Supabase) -->
-          <button
-            v-if="isSupabaseEnabled"
-            data-tour="cloud"
-            class="btn btn-export flex items-center"
-            :title="$t('cloud.title')"
-            @click="openCloudModal"
-          >
-            <account-icon :size="18" class="self-center mr-2" />
-            {{ cloudUser ? $t("cloud.myConfigs") : $t("cloud.signIn") }}
-          </button>
-
-          <!-- Export config (copy / download) -->
-          <div class="relative" data-tour="export">
-            <button
-              class="btn btn-export flex items-center"
-              @click="showExportMenu = !showExportMenu"
-            >
-              <export-icon :size="18" class="self-center mr-2" />
-              {{ $t("exportConfig") }}
-              <chevron-down-icon :size="18" class="self-center ml-1" />
-            </button>
-
-            <template v-if="showExportMenu">
-              <!-- click-away backdrop -->
-              <div
-                class="fixed inset-0 z-10"
-                @click="showExportMenu = false"
-              ></div>
-              <div
-                class="absolute right-0 mt-1 z-20 w-64 rounded-md bg-white dark:bg-stone-800 shadow-lg ring-1 ring-black ring-opacity-5 py-1 text-gray-800 dark:text-gray-100"
-              >
-                <button
-                  class="w-full flex items-center px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-stone-700"
-                  @click="
-                    copyCombinedConfig();
-                    showExportMenu = false;
-                  "
-                >
-                  <content-copy-icon :size="18" class="mr-2" />
-                  {{ $t("copyCombinedJSONConfig") }}
-                </button>
-                <button
-                  class="w-full flex items-center px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-stone-700"
-                  @click="
-                    exportCombinedConfig();
-                    showExportMenu = false;
-                  "
-                >
-                  <export-icon :size="18" class="mr-2" />
-                  {{ $t("exportCombinedJSONConfig") }}
-                </button>
-              </div>
-            </template>
-          </div>
-
-          <!-- Tutorial (icon button, matching the dark-mode button) -->
-          <button
-            data-tour="replay"
-            class="btn flex"
-            :title="$t('tutorial.buttonShow')"
-            @click="showTutorial = !showTutorial"
-          >
-            <book-open-variant-icon class="hover:text-stone-400" />
-          </button>
-
-          <!-- Language selector (icon, grouped with the other icon buttons) -->
-          <div class="relative">
-            <button
-              class="btn flex items-center"
-              :title="currentLangLabel"
-              @click="showLangMenu = !showLangMenu"
-            >
-              <translate-icon :size="20" class="self-center" />
-              <chevron-down-icon :size="16" class="self-center" />
-            </button>
-
-            <template v-if="showLangMenu">
-              <div
-                class="fixed inset-0 z-10"
-                @click="showLangMenu = false"
-              ></div>
-              <div
-                class="absolute right-0 mt-1 z-20 w-44 rounded-md bg-white dark:bg-stone-800 shadow-lg ring-1 ring-black ring-opacity-5 py-1 text-gray-800 dark:text-gray-100"
-              >
-                <button
-                  v-for="lang in languages"
-                  :key="lang.value"
-                  class="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-stone-700"
-                  :class="{
-                    'font-medium text-cyan-600 dark:text-cyan-400':
-                      lang.label === currentLangLabel,
-                  }"
-                  @click="setLocale(lang.value)"
-                >
-                  {{ lang.label }}
-                </button>
-              </div>
-            </template>
-          </div>
-
-          <dark-mode-button />
+        <!-- Beside the keypad the macros take its height and scroll inside. -->
+        <div class="min-w-0 xl:relative">
+          <MacrosEditor
+            :key="macroComponentKey"
+            v-model="macroIndex"
+            :macros="macros"
+            :isSelectingMacro="isSelectingMacro"
+            class="xl:absolute xl:inset-0"
+            @update-macro="updateMacro"
+            @renumber="renumberMacros"
+          />
         </div>
       </div>
-    </div>
-    <!-- File Upload Bar -->
-    <div
-      :class="`drag-drop-bar ${isDragging ? 'active' : ''}`"
-      @drop.prevent="uploadFile"
-      @dragover.prevent="dragover"
-      @dragleave="dragleave"
-    >
-      <div class="drag-drop-bar__text flex">
-        <cloud-upload-icon :size="24" class="mr-2" />
-        {{ $t("dragDrop") }}
+
+      <footer
+        class="mt-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-4 text-sm text-ink-muted"
+      >
+        <p class="flex items-center gap-1.5">
+          Made with
+          <heart-icon :size="14" class="text-danger" />
+          by
+          <a
+            href="https://driftking.tw"
+            class="font-semibold text-ink-soft hover:text-ink"
+          >
+            DriftKingTW
+          </a>
+          <small class="font-bold">(´ ‿｀)</small>
+        </p>
+        <div class="flex">
+          <a
+            class="btn-icon"
+            href="http://github.com/driftkingtw"
+            target="_blank"
+            aria-label="GitHub"
+          >
+            <github-icon :size="20" />
+          </a>
+          <a
+            class="btn-icon"
+            href="mailto:driftkingtw@gmail.com"
+            aria-label="Email"
+          >
+            <email-icon :size="20" />
+          </a>
+        </div>
+      </footer>
+
+      <!-- The serial monitor (DeviceConnection) docks here. -->
+      <div
+        id="dock"
+        class="sticky bottom-3 z-20 empty:hidden"
+      ></div>
+    </main>
+
+    <!-- Drop a config file: covers the page while a file is dragged over it. -->
+    <Transition name="fade">
+      <div
+        v-if="isDragging"
+        class="fixed inset-0 z-40 bg-black/50 p-4 sm:p-6"
+        data-testid="drop-overlay"
+        @drop.prevent="uploadFile"
+        @dragover.prevent
+        @dragleave="dragleave"
+      >
+        <div
+          class="pointer-events-none flex h-full flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-white/70 text-lg font-semibold text-white"
+        >
+          <cloud-upload-icon :size="48" />
+          {{ $t("dragDrop") }}
+        </div>
       </div>
-    </div>
+    </Transition>
 
     <!-- Tutorial: a guided tour over the page itself -->
     <main-tutorial v-model="showTutorial" />
-
-    <DeviceConnection
-      :configString="configToSerialData"
-      class="flex justify-center mt-8"
-      @config-read="onSerialConfigRead"
-    />
 
     <!-- Cloud saved configurations (Supabase) -->
     <CloudConfigModal
@@ -1113,359 +1316,46 @@ initializeLayout();
       :suggestedName="cloudSuggestedName"
       @load="onCloudConfigLoad"
     />
-    <div class="grid grid-cols-12 gap-4 grow">
-      <MacrosEditor
-        v-model="macroIndex"
-        :macros="macros"
-        :key="macroComponentKey"
-        :isSelectingMacro="isSelectingMacro"
-        @update-macro="updateMacro"
-        class="col-start-1 col-span-12 justify-self-center lg:col-start-1 lg:col-span-5 xl:justify-self-end xl:col-start-2 w-full mt-4"
-        style="max-width: 600px"
-      />
-      <!-- Key Editor -->
+
+    <KeyInfoEditor
+      ref="keyInfoEditor"
+      v-model="editInfoText"
+      :open="isEditingKeyInfo"
+      :position="floatingEditor"
+      :macros="combinedConfig.macros"
+      @save="saveKeyInfo"
+      @cancel="resetKeyEditing"
+      @assign-macro="assignMacroToKey"
+    />
+
+    <Transition name="sheet">
       <div
-        class="col-start-2 col-span-10 justify-self-center lg:col-start-6 lg:col-span-7 xl:col-start-7 xl:justify-self-start"
-        style="min-width: 600px"
+        v-show="showToast"
+        class="pointer-events-none fixed inset-x-4 bottom-6 z-[70] flex justify-center"
+        role="status"
       >
-        <div id="toolbar" class="flex justify-center mt-4">
-          <div>
-            <div class="flex">
-              <div>
-                <label for="title">
-                  {{ $t("layoutTitle") }}
-                </label>
-                <input
-                  v-if="configJsonArray[currentLayoutIndex]"
-                  type="text"
-                  name="title"
-                  :placeholder="$t('newLayout')"
-                  v-model="configJsonArray[currentLayoutIndex].title"
-                  class="text-input"
-                  @input="updateOutputData"
-                />
-                <select
-                  name="add_layout"
-                  v-model="currentLayoutIndex"
-                  @change="initializeLayout()"
-                  class="btn"
-                >
-                  <option v-for="(_, i) in 10" :value="i">
-                    {{ $t("layout") }} {{ i }}
-                  </option>
-                </select>
-              </div>
-            </div>
-            <div class="my-2"></div>
-          </div>
-        </div>
-
-        <div class="flex justify-center mt-2">
-          <div class="flex">
-            <button
-              name="reset"
-              class="btn btn-reset grow flex"
-              @click="initializeLayout(true)"
-            >
-              <close-icon :size="18" class="self-center mr-2" />
-              {{ $t("resetLayout") }}
-            </button>
-            <button
-              name="reset_key"
-              class="btn btn-reset grow flex"
-              :class="resetKeyMode ? 'key-btn-active' : ''"
-              @click="resetKey"
-            >
-              <close-icon :size="18" class="self-center mr-2" />
-              {{ $t("resetKey") }}
-            </button>
-            <button
-              name="assign_fn_key"
-              class="btn btn-install grow flex"
-              @click="assignFnKey"
-            >
-              <function-icon :size="18" class="self-center mr-2" />
-              {{ $t("assignFnKey") }}
-            </button>
-            <button
-              name="assign_tt_key"
-              class="btn btn-install grow flex"
-              @click="assignTTKey"
-            >
-              <function-icon :size="18" class="self-center mr-2" />
-              {{ $t("assignTTKey") }}
-            </button>
-          </div>
-        </div>
-
-        <div class="flex justify-center items-center gap-4 mt-2">
-          <div>
-            <label for="set_tt_layout">{{ $t("ttLayout") }}:</label>
-            <select name="set_tt_layout" v-model="ttLayoutIndex" class="btn">
-              <option v-for="(_, i) in 10" :value="i">
-                {{ $t("layout") }} {{ i }} :
-                {{
-                  configJsonArray[i] ? configJsonArray[i].title : "No Layout"
-                }}
-              </option>
-            </select>
-          </div>
-          <!-- a switch for isGlobalTTKey -->
-          <div class="flex items-center">
-            <ToggleCheckbox
-              :label="$t('isGlobalTTKey')"
-              v-model="isGlobalTTKey"
-              @change="updateOutputData"
-            />
-          </div>
-        </div>
-
         <div
-          id="keymap"
-          class="flex justify-center mt-4 outline-0"
-          tabindex="0"
-          @keydown="updateKey($event)"
+          class="glass flex items-center gap-2.5 rounded-panel px-4 py-3 text-sm font-medium"
         >
-          <div>
-            <template v-for="(_, row) in layout">
-              <template v-for="(key, col) in layout[row]">
-                <span
-                  v-if="!key.dummy && key.keySize !== 'rotary'"
-                  class="inline-block key-btn"
-                  :class="{
-                    'key-btn-active': key.active,
-                    'key-btn-dummy': key.dummy,
-                    'key-1u': key.keySize === '1u',
-                    'key-w-1-25u': key.keySize === 'w-1.25u',
-                    'key-w-1-5u': key.keySize === 'w-1.5u',
-                    'key-w-2u': key.keySize === 'w-2u',
-                    'key-h-1-25u': key.keySize === 'h-1.25u',
-                    'key-h-1-5u': key.keySize === 'h-1.5u',
-                    'key-h-2u': key.keySize === 'h-2u',
-                  }"
-                  @click="toggleActive(row, col)"
-                  @contextmenu="updateKeyInfo($event, row, col)"
-                >
-                  <Tooltip
-                    :tooltip-text="`${
-                      checkSpecialKey(key.keyStroke) ||
-                      asciiToEventCode(key.keyStroke) ||
-                      '∅'
-                    }`"
-                    class="h-full"
-                  >
-                    <div class="truncate mx-2 flex flex-col h-full">
-                      <div class="truncate">
-                        {{ key.keyInfo === " " ? "∅" : key.keyInfo }}
-                      </div>
-                      <div
-                        class="text-xs mb-1 opacity-80 dark:opacity-60"
-                        :class="checkSpecialFunctionKey(key.keyInfo).color"
-                      >
-                        {{
-                          checkSpecialFunctionKey(key.keyInfo).isSpecialKey !==
-                          false
-                            ? checkSpecialFunctionKey(key.keyInfo)
-                                .specialKeyText
-                            : key.keyStroke
-                        }}
-                      </div>
-                    </div>
-                  </Tooltip>
-                </span>
-                <RotaryEncoderEditor
-                  v-else-if="!key.dummy && key.keySize === 'rotary'"
-                  :configTitles="keyMapTitles"
-                  :rotaryEncoder="rotaryEncoder"
-                  :currentLayoutIndex="currentLayoutIndex"
-                  :macros="combinedConfig.macros"
-                  :key="rotaryEncoderComponentKey"
-                  @update-rotary-encoder="updaterotaryEncoder"
-                />
-              </template>
-              <br />
-            </template>
-          </div>
-        </div>
-
-        <transition
-          enter-active-class="duration-300 ease-out"
-          enter-from-class="transform opacity-0"
-          enter-to-class="opacity-100"
-          leave-active-class="duration-200 ease-in"
-          leave-from-class="opacity-100"
-          leave-to-class="transform opacity-0"
-        >
-          <div
-            v-show="isEditingKeyInfo"
-            class="floating-editor"
-            :style="`${
-              floatingEditor.floatLeft
-                ? `right: ${floatingEditor.x}px;`
-                : `left: ${floatingEditor.x}px;`
-            } top: ${floatingEditor.y}px;`"
-          >
-            <input
-              type="text"
-              ref="floatingEditorInput"
-              name="floatingEditorInput"
-              v-model="editInfoText"
-              id="floating-editor"
-              @keyup.enter="saveKeyInfo"
-              @keydown.esc="resetKeyEditing"
-            />
-            <button
-              type="button"
-              class="btn btn-export flex"
-              @click="saveKeyInfo"
-            >
-              <check-icon :size="18" class="self-center" />
-            </button>
-            <div class="relative flex">
-              <button
-                type="button"
-                class="btn btn-export flex items-center"
-                :title="$t('macro')"
-                @click="showMacroMenu = !showMacroMenu"
-              >
-                <alpha-m-box-icon :size="18" class="self-center" />
-                <chevron-down-icon :size="16" class="self-center" />
-              </button>
-
-              <template v-if="showMacroMenu">
-                <div
-                  class="fixed inset-0 z-10"
-                  @click="showMacroMenu = false"
-                ></div>
-                <div
-                  class="absolute right-0 top-full mt-1 z-20 w-64 max-h-72 overflow-auto rounded-md bg-white dark:bg-stone-800 shadow-lg ring-1 ring-black ring-opacity-5 py-1 text-left text-gray-800 dark:text-gray-100"
-                >
-                  <button
-                    v-for="(m, i) in combinedConfig.macros"
-                    :key="i"
-                    type="button"
-                    class="w-full text-left px-4 py-3"
-                    :class="
-                      i === currentMacroIndex
-                        ? 'bg-cyan-600'
-                        : 'hover:bg-gray-100 dark:hover:bg-stone-700'
-                    "
-                    @click="
-                      assignMacroToKey(i);
-                      showMacroMenu = false;
-                    "
-                  >
-                    <div
-                      class="text-sm font-medium"
-                      :class="
-                        i === currentMacroIndex
-                          ? 'text-white'
-                          : 'text-gray-500 dark:text-gray-400'
-                      "
-                    >
-                      {{ (m as any).name || `${$t("macro")} ${i}` }}
-                    </div>
-                    <div
-                      class="text-xs truncate"
-                      :class="
-                        i === currentMacroIndex
-                          ? 'text-cyan-100'
-                          : 'text-amber-600 dark:text-amber-400'
-                      "
-                    >
-                      {{ macroPreview(m) || "—" }}
-                    </div>
-                  </button>
-                  <div
-                    v-if="combinedConfig.macros.length === 0"
-                    class="px-3 py-2 text-sm text-gray-500 dark:text-gray-400"
-                  >
-                    {{ $t("addMacro") }}
-                  </div>
-                </div>
-              </template>
-            </div>
-            <button
-              type="button"
-              class="btn btn-cancel flex"
-              @click="resetKeyEditing"
-            >
-              <close-icon :size="18" class="self-center" />
-            </button>
-          </div>
-        </transition>
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="bg-stone-600 dark:bg-stone-800 mt-4 py-4">
-      <div class="container mx-auto px-4">
-        <div class="text-center text-white flex justify-center divide-x">
-          <p class="flex justify-center mx-4">
-            Made with
-            <heart-icon
-              size="1rem"
-              class="inline-block text-red-600 self-center mx-2"
-            />
-            by
-            <a href="https://driftking.tw" class="mx-2 font-semibold">
-              DriftKingTW
-            </a>
-            <small class="font-bold">(´ ‿｀)</small>
-          </p>
-          <div class="flex justify-center px-4">
-            <a
-              class="flex"
-              href="http://github.com/driftkingtw"
-              target="_blank"
-            >
-              <github-icon size="1.5rem" class="mr-4" />
-            </a>
-            <a class="flex" href="mailto:driftkingtw@gmail.com">
-              <email-icon size="1.5rem" class="mr-4" />
-            </a>
-          </div>
+          <check-circle-icon
+            v-if="toastType === 'success'"
+            :size="20"
+            class="shrink-0 text-success"
+          />
+          <alert-circle-icon
+            v-else-if="toastType === 'danger'"
+            :size="20"
+            class="shrink-0 text-danger"
+          />
+          <alert-icon
+            v-else-if="toastType === 'warning'"
+            :size="20"
+            class="shrink-0 text-warning"
+          />
+          <information-icon v-else :size="20" class="shrink-0 text-info" />
+          <span>{{ toastMessage }}</span>
         </div>
       </div>
-    </footer>
+    </Transition>
   </div>
-
-  <transition
-    enter-active-class="duration-300 ease-out"
-    enter-from-class="transform opacity-0"
-    enter-to-class="opacity-100"
-    leave-active-class="duration-200 ease-in"
-    leave-from-class="opacity-100"
-    leave-to-class="transform opacity-0"
-  >
-    <div
-      v-show="showToast"
-      class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium"
-      :class="{
-        'bg-lime-600': toastType === 'success',
-        'bg-red-500': toastType === 'danger',
-        'bg-amber-500': toastType === 'warning',
-        'bg-stone-700': !toastType,
-      }"
-    >
-      <check-circle-icon
-        v-if="toastType === 'success'"
-        :size="20"
-        class="shrink-0"
-      />
-      <alert-circle-icon
-        v-else-if="toastType === 'danger'"
-        :size="20"
-        class="shrink-0"
-      />
-      <alert-icon
-        v-else-if="toastType === 'warning'"
-        :size="20"
-        class="shrink-0"
-      />
-      <information-icon v-else :size="20" class="shrink-0" />
-      <span>{{ toastMessage }}</span>
-    </div>
-  </transition>
 </template>
-

@@ -7,6 +7,7 @@ import zhTW from "./locales/zh-tw.json";
 import zhCN from "./locales/zh-cn.json";
 import "./index.scss";
 import { store, key } from "./store";
+import { slide } from "./directives/slide";
 
 const i18n = createI18n({
   legacy: false,
@@ -23,4 +24,8 @@ const i18n = createI18n({
 
 importMigratedData();
 
-createApp(App).use(store, key).use(i18n).mount("#app");
+createApp(App)
+  .use(store, key)
+  .use(i18n)
+  .directive("slide", slide)
+  .mount("#app");

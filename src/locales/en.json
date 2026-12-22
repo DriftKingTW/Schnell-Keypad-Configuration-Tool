@@ -1,5 +1,15 @@
 {
   "navTitle": "Schnell 32 Configuration Tool",
+  "keymapTitle": "Keymap",
+  "settings": "Settings",
+  "appearance": "Appearance",
+  "appearanceModes": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "language": "Language",
+  "close": "Close",
   "layoutTitle": "Layout Title",
   "outputJsonConfig": "Output JSON Config",
   "layout": "Layout",
@@ -66,7 +76,7 @@
       "keys": {
         "title": "Edit keys",
         "items": [
-          "Click a key to select it (it turns yellow), then press the key you want on your own keyboard.",
+          "Click a key to select it (it turns green), then press the key you want on your own keyboard.",
           "Right-click a key to rename it (the name shows on the keypad screen) or to assign a macro.",
           "Click the knob to set turn left, press and turn right."
         ]

@@ -1,5 +1,15 @@
 {
   "navTitle": "Schnell 32 键盘键位设置工具",
+  "keymapTitle": "键位设置",
+  "settings": "设置",
+  "appearance": "外观",
+  "appearanceModes": {
+    "system": "系统",
+    "light": "浅色",
+    "dark": "深色"
+  },
+  "language": "语言",
+  "close": "关闭",
   "layoutTitle": "布局名称",
   "outputJsonConfig": "JSON 设置文本",
   "layout": "佈局",
@@ -66,7 +76,7 @@
       "keys": {
         "title": "键位设置",
         "items": [
-          "点击按键选中（显示黄色），再在你的键盘上按下想设置的键。",
+          "点击按键选中（显示绿色），再在你的键盘上按下想设置的键。",
           "在按键上点击右键可以修改名称（会显示在键盘屏幕上）或指定宏。",
           "点击旋钮可设置左旋、按下、右旋。"
         ]

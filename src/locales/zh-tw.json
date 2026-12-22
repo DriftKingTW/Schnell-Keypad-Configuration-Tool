@@ -1,5 +1,15 @@
 {
   "navTitle": "Schnell 32 鍵盤鍵位設定工具",
+  "keymapTitle": "鍵位設定",
+  "settings": "設定",
+  "appearance": "外觀",
+  "appearanceModes": {
+    "system": "系統",
+    "light": "淺色",
+    "dark": "深色"
+  },
+  "language": "語言",
+  "close": "關閉",
   "layoutTitle": "佈局名稱",
   "outputJsonConfig": "JSON 設定文件",
   "layout": "佈局",
@@ -66,7 +76,7 @@
       "keys": {
         "title": "鍵位設定",
         "items": [
-          "點擊按鍵選取（顯示黃色），再在你的鍵盤上按下想設定的鍵。",
+          "點擊按鍵選取（顯示綠色），再在你的鍵盤上按下想設定的鍵。",
           "在按鍵上按右鍵可以修改名稱（會顯示在鍵盤螢幕上）或指定巨集。",
           "點擊旋鈕可設定左旋、按下、右旋。"
         ]
