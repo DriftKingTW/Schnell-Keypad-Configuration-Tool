@@ -1,204 +1,528 @@
+// Visual style: translucent "glass" bars, white cards with a hairline edge,
+// pill buttons and large soft corners.
+
+:root {
+  color-scheme: light;
+  accent-color: var(--sk-accent);
+
+  --sk-radius-card: 1.625rem;
+  --sk-radius-panel: 1.25rem;
+  --sk-radius-control: 0.875rem;
+
+  --sk-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --sk-ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+
+  --sk-canvas: #ffffff;
+  --sk-surface: #ffffff;
+  --sk-surface-subtle: #fafafb;
+  --sk-surface-muted: #ececf0;
+  --sk-fill: rgb(118 118 128 / 0.12);
+  --sk-field: #ffffff;
+  --sk-field-edge: #e0e0e6;
+  --sk-segment: #ffffff;
+  --sk-line: #e5e5ea;
+  --sk-line-subtle: #efeff4;
+  --sk-line-strong: #d1d1d6;
+  --sk-ink: #1c1c1e;
+  --sk-ink-soft: #48484a;
+  --sk-ink-muted: #6e6e73;
+  --sk-ink-faint: #aeaeb2;
+  --sk-accent: #1e6b47; // British racing green
+  --sk-on-accent: #ffffff;
+  --sk-danger: #dc2626;
+  --sk-danger-soft: #fef2f2;
+  --sk-warning: #92400e;
+  --sk-success: #047857;
+  --sk-info: #075985;
+
+  --sk-card-shadow: 0 2px 8px rgb(0 0 0 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.08);
+  --sk-glass: rgb(255 255 255 / 0.5);
+  --sk-glass-strong: rgb(255 255 255 / 0.82);
+  --sk-glass-edge: rgb(0 0 0 / 0.07);
+  --sk-glass-active: rgb(0 0 0 / 0.06);
+  --sk-glass-shadow: 0 8px 32px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+
+  // The keypad: a tray holding raised keycaps.
+  --sk-tray: #f2f2f6;
+  --sk-key: #ffffff;
+  --sk-key-hover: #f6f6f9;
+  --sk-key-edge: #d9d9e0;
+  --sk-key-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
 .dark {
-    color-scheme: dark;
+  color-scheme: dark;
+
+  --sk-canvas: #000000;
+  --sk-surface: #1c1c1e;
+  --sk-surface-subtle: #232326;
+  --sk-surface-muted: #2c2c2e;
+  --sk-fill: rgb(118 118 128 / 0.24);
+  --sk-field: #2c2c2e;
+  --sk-field-edge: #3a3a3c;
+  --sk-segment: #636366;
+  --sk-line: #38383a;
+  --sk-line-subtle: #2c2c2e;
+  --sk-line-strong: #48484a;
+  --sk-ink: #f5f5f7;
+  --sk-ink-soft: #d1d1d6;
+  --sk-ink-muted: #98989d;
+  --sk-ink-faint: #636366;
+  --sk-accent: #3fae78;
+  --sk-on-accent: #04150d; // white would be too faint on the lighter green
+  --sk-danger: #f87171;
+  --sk-danger-soft: #3b1518;
+  --sk-warning: #fcd34d;
+  --sk-success: #34d399;
+  --sk-info: #7dd3fc;
+
+  --sk-card-shadow: none;
+  --sk-glass: rgb(51 51 55 / 0.55);
+  --sk-glass-strong: rgb(44 44 48 / 0.82);
+  --sk-glass-edge: rgb(255 255 255 / 0.13);
+  --sk-glass-active: rgb(255 255 255 / 0.13);
+  --sk-glass-shadow: 0 10px 30px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.18);
+
+  --sk-tray: #121214;
+  --sk-key: #2c2c2e;
+  --sk-key-hover: #363639;
+  --sk-key-edge: #3a3a3c;
+  --sk-key-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
-.break {
-    flex-basis: 100%;
-    height: 0;
+// Registered as lengths, so v-slide's highlight can animate them.
+@property --slide-top {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --slide-right {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --slide-bottom {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --slide-left {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
 }
 
-.jv-dark.jv-container.boxed {
-    @apply border-neutral-700 bg-neutral-800;
+@layer base {
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+  }
+
+  // Controls change colour, shadow and size smoothly.
+  :where(a, button, input, select) {
+    transition-property: color, background-color, border-color, outline-color,
+      box-shadow, opacity, transform, filter;
+    transition-duration: 160ms;
+    transition-timing-function: var(--sk-ease-soft);
+  }
+
+  // Keyboard focus is the accent everywhere. No specificity, so a control's own
+  // ring still wins.
+  :where(:focus-visible) {
+    outline: 2px solid var(--sk-accent);
+    outline-offset: 2px;
+  }
 }
 
-.jv-container.jv-dark .jv-ellipsis {
-    @apply bg-neutral-700;
-}
+@layer components {
+  // --- Surfaces ------------------------------------------------------------
 
-label {
-    @apply mx-4 text-stone-600 dark:text-stone-400;
-}
+  .panel {
+    border-radius: var(--sk-radius-card);
+    background-color: var(--sk-surface);
+    padding: 1.25rem;
+    box-shadow: var(--sk-card-shadow);
+  }
 
-input:focus {
-    outline: none;
-    box-shadow: none;
-}
+  // Floating over the page.
+  .glass {
+    border: 1px solid var(--sk-glass-edge);
+    background-color: var(--sk-glass-strong);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    backdrop-filter: blur(24px) saturate(190%);
+    box-shadow: var(--sk-glass-shadow);
+  }
 
-select {
-    @apply rounded border-solid border-2 border-stone-300 ml-2 m-1 cursor-pointer text-stone-600 
-    focus:border-lime-600 dark:bg-stone-800 dark:border-black dark:text-neutral-400;
-}
+  // The navigation: a floating bar on phones, beside the page from sm up, where
+  // it takes the cards' edge and shadow.
+  .glass-nav {
+    border: 1px solid var(--sk-glass-edge);
+    background-color: var(--sk-glass);
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    backdrop-filter: blur(24px) saturate(190%);
+    box-shadow: var(--sk-glass-shadow);
 
-select:focus {
-    outline: none;
-    box-shadow: none;
-}
-
-#output > div {
-    width: 50ch;
-}
-
-#floating-editor {
-    width: 10ch;
-    @apply text-input;
-}
-
-.text {
-    @apply text-stone-600 dark:text-stone-400;
-}
-
-.floating-editor {
-    // Above the rotary editor modal (z-50) and the knob's indicator dot so the
-    // key editor is never covered.
-    @apply fixed z-[60] flex justify-center backdrop-opacity-10 bg-black/60 rounded-lg;
-}
-
-.label {
-    @apply bg-stone-200 text-neutral-500 dark:bg-stone-700 px-2 py-1 rounded dark:text-neutral-200 mr-1;
-}
-
-// add transition
-.drag-drop-bar {
-    @apply bg-stone-200 dark:bg-stone-700 w-full h-12 flex items-center justify-center text-neutral-400
-    transition-all duration-300 ease-in-out;
-    &.active {
-        @apply bg-stone-600 h-24 text-neutral-200;
-        & > .drag-drop-bar__text {
-            @apply animate-bounce;
-        }
+    @media (min-width: 640px) {
+      border-color: transparent;
+      box-shadow: var(--sk-card-shadow);
     }
-}
+  }
 
-.drag-overlay {
-    @apply fixed top-0 left-0 right-0 bottom-0 h-screen w-full z-50 overflow-hidden 
-    bg-gradient-to-r from-yellow-400 via-red-500 to-pink-500 flex flex-col items-center justify-center opacity-75 animate-pulse;
-}
+  .menu {
+    @apply z-40 rounded-panel border border-line bg-surface text-sm text-ink shadow-lg;
+  }
 
-.language-selector {
-    @apply bg-stone-700 text-white border-none;
+  .menu-item {
+    @apply flex w-full items-center gap-2.5 rounded-control px-3 py-2 text-left text-ink-soft;
+
+    &:hover,
+    &:focus-visible {
+      @apply bg-fill text-ink;
+    }
+  }
+
+  // --- Controls ------------------------------------------------------------
+
+  // Pills: light with a hairline edge by default, accent for the main action.
+  .btn,
+  .btn-primary {
+    display: inline-flex;
+    flex-shrink: 0;
+    min-height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border: 1px solid var(--sk-field-edge);
+    border-radius: 9999px;
+    background-color: var(--sk-field);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    padding: 0.375rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    white-space: nowrap;
+
+    &:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+    &:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  // Also a toggle that is on: what it looks like and what a screen reader hears
+  // cannot disagree.
+  .btn-primary,
+  .btn[aria-pressed="true"] {
+    border-color: transparent;
+    background-color: var(--sk-accent);
+    color: var(--sk-on-accent);
+    font-weight: 600;
+  }
+
+  .btn-danger {
+    color: var(--sk-danger);
+  }
+
+  .btn-icon {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-soft;
+
+    &:hover {
+      @apply bg-fill text-ink;
+    }
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+
+  .nav-item {
+    @apply flex h-11 w-full items-center justify-center gap-3 whitespace-nowrap rounded-full text-sm text-ink-soft;
+
+    &:hover,
+    &[aria-expanded="true"] {
+      @apply bg-glass-active text-ink;
+    }
+    &:active {
+      transform: scale(0.96);
+    }
+
+    @media (min-width: 1280px) {
+      height: 2.5rem;
+      justify-content: flex-start;
+      padding-inline: 0.75rem;
+    }
+  }
+
+  // Text fields and selects. Doubled class: the forms plugin styles
+  // input[type] and its :focus with the same weight as a single class.
+  .field.field {
+    border: 1px solid var(--sk-field-edge);
+    border-radius: var(--sk-radius-control);
+    background-color: var(--sk-field);
+    padding: 0.4375rem 0.75rem;
+    color: var(--sk-ink);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+
+    &::placeholder {
+      color: var(--sk-ink-faint);
+    }
+    &:focus {
+      border-color: transparent;
+      box-shadow: none;
+      outline: 2px solid var(--sk-accent);
+      outline-offset: 0;
+    }
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+
+  select.field.field {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 0.875rem;
+  }
+
+  .field-label {
+    @apply text-sm text-ink-muted;
+  }
+
+  // A key inside a macro's key strokes.
+  .keycap {
+    @apply inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-md border border-line-strong bg-surface-subtle px-1.5 text-xs font-medium text-ink-soft;
+  }
+
+  // A segmented control: a grey track with a raised option, picked by its ARIA
+  // state. With v-slide the highlight glides to the chosen option.
+  .segmented {
+    position: relative;
+    display: flex;
+    border-radius: var(--sk-radius-control);
+    background-color: var(--sk-fill);
+    padding: 0.125rem;
+
+    &[data-sliding] {
+      isolation: isolate;
+
+      &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        top: 0;
+        left: 0;
+        width: var(--slide-width);
+        height: var(--slide-height);
+        background-color: var(--sk-segment);
+        clip-path: inset(
+          max(0px, var(--slide-top)) max(0px, var(--slide-right))
+            max(0px, var(--slide-bottom)) max(0px, var(--slide-left)) round
+            calc(var(--sk-radius-control) - 3px)
+        );
+        transition: 300ms var(--sk-ease-spring);
+        transition-property: --slide-top, --slide-right, --slide-bottom,
+          --slide-left;
+        pointer-events: none;
+      }
+    }
+  }
+
+  .segment {
+    display: inline-flex;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: calc(var(--sk-radius-control) - 3px);
+    padding-inline: 0.75rem;
+    color: var(--sk-ink-soft);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--sk-ink);
+    }
+    &:active {
+      transform: scale(0.96);
+    }
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+    &[aria-pressed="true"] {
+      background-color: var(--sk-segment);
+      color: var(--sk-ink);
+      font-weight: 600;
+    }
+    // The track draws it (v-slide).
+    [data-sliding] > &[aria-pressed="true"] {
+      background-color: transparent;
+    }
+  }
+
+  // --- Keypad --------------------------------------------------------------
+
+  // Shared by the main keypad (App.vue) and the knob editor. Every size is a
+  // multiple of --u (one key), so the keypad scales as a whole: 4rem, or less
+  // where 8.5 keys (its widest row) would not fit the tray.
+  .keypad {
+    --u: min(4rem, calc(100cqw / 8.5));
+    --gap: calc(var(--u) * 0.125);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    outline: none;
+  }
+
+  .key-row {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+  }
+
+  .key-btn {
+    flex-shrink: 0;
+    width: var(--u);
+    height: var(--u);
+    cursor: pointer;
+    border: 1px solid var(--sk-key-edge);
+    border-radius: calc(var(--u) * 0.17);
+    background-color: var(--sk-key);
+    box-shadow: var(--sk-key-shadow);
+    font-size: clamp(0.5625rem, calc(var(--u) * 0.22), 0.875rem);
+    font-weight: 500;
+    line-height: 1.4;
+    transition: 160ms var(--sk-ease-soft);
+    transition-property: background-color, border-color, color, transform;
+
+    &:hover {
+      background-color: var(--sk-key-hover);
+    }
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+
+  .keypad-tray {
+    container-type: inline-size;
+    border-radius: var(--sk-radius-panel);
+    background-color: var(--sk-tray);
+    padding: 1.25rem 0.75rem;
+  }
+
+  .key-label {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    padding: calc(var(--u) * 0.1) calc(var(--u) * 0.13);
+  }
+
+  // The key's code, macro name or layer, under its label.
+  .key-sub {
+    @apply truncate text-ink-muted;
+    font-size: 0.85em;
+    font-weight: 400;
+  }
+
+  .key-btn-active {
+    border-color: transparent;
+    background-color: var(--sk-accent);
+    color: var(--sk-on-accent);
+
+    &:hover {
+      background-color: var(--sk-accent);
+      filter: brightness(1.06);
+    }
+    .key-sub {
+      color: inherit;
+      opacity: 0.8;
+    }
+  }
+
+  .key-w-1-25u {
+    width: calc(var(--u) * 1.25);
+  }
+
+  .key-w-1-5u {
+    width: calc(var(--u) * 1.5);
+  }
+
+  .key-w-2u {
+    width: calc(var(--u) * 2 + var(--gap));
+  }
+
+  .key-h-1-25u {
+    height: calc(var(--u) * 1.25);
+  }
+
+  .key-h-1-5u {
+    height: calc(var(--u) * 1.5);
+  }
+
+  // Reaches up into the row above, where the matrix has a dummy key.
+  .key-h-2u {
+    height: calc(var(--u) * 2 + var(--gap));
+    margin-top: calc(-1 * (var(--u) + var(--gap)));
+  }
 }
 
 // Brand title font.
 .brand-font {
-    font-family: "Russo One", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Russo One", ui-sans-serif, system-ui, sans-serif;
 }
 
-.text-input {
-    @apply rounded border-solid border-2 border-stone-300 py-1 px-2 ml-1 m-1
-    focus:border-lime-600 dark:bg-stone-800 dark:border-black dark:text-neutral-400;
+// --- Motion ----------------------------------------------------------------
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 180ms var(--sk-ease-soft);
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+// A closing dialog is no longer in the way of a click.
+.fade-leave-active {
+  pointer-events: none;
 }
 
-// Filled, borderless field matching the app's .label / drag-drop-bar surfaces.
-.input-filled {
-    @apply rounded border-none bg-stone-200 text-stone-600 py-2 px-3 m-0
-    dark:bg-stone-700 dark:text-neutral-200
-    focus:outline-none focus:ring-0 disabled:opacity-50;
+.pop-enter-active,
+.pop-leave-active {
+  transition: opacity 180ms var(--sk-ease-soft),
+    transform 220ms var(--sk-ease-soft);
+}
+.pop-enter-from,
+.pop-leave-to {
+  opacity: 0;
+  transform: scale(0.96);
 }
 
-.btn {
-    @apply rounded px-4 py-1 mx-1 m-1 cursor-pointer 
-    disabled:opacity-50 disabled:hover:cursor-not-allowed;
+.sheet-enter-active,
+.sheet-leave-active {
+  transition: opacity 200ms var(--sk-ease-soft),
+    transform 260ms var(--sk-ease-soft);
+}
+.sheet-enter-from,
+.sheet-leave-to {
+  opacity: 0;
+  transform: translateY(12px);
 }
 
-.btn-export {
-    @apply bg-lime-600 text-white hover:bg-lime-700 active:bg-lime-800 
-    dark:bg-lime-700 dark:hover:bg-lime-800 dark:active:bg-lime-900;
-}
-
-.btn-install {
-    @apply bg-cyan-600 text-white hover:bg-cyan-700 active:bg-cyan-800 
-    dark:bg-cyan-700 dark:hover:bg-cyan-800 dark:active:bg-cyan-900;
-}
-
-.btn-reset {
-    @apply bg-stone-200 text-stone-400 hover:bg-stone-300 active:bg-stone-400  text-stone-600
-    dark:bg-stone-700 dark:hover:bg-stone-800 dark:active:bg-stone-900 dark:text-stone-400;
-}
-
-.btn-cancel {
-    @apply bg-red-500 text-white hover:bg-red-600 active:bg-red-700
-    dark:bg-red-600 dark:hover:bg-red-700 dark:active:bg-red-800;
-}
-
-// Keycaps — shared by the main keyboard (App.vue) and the rotary editor
-// (RotaryEncoderEditor.vue). Kept global so both stay in sync from one place.
-.key-btn:focus {
-    outline: none;
-    box-shadow: none;
-}
-
-.key-btn {
-    @apply rounded bg-white border border-stone-300 hover:bg-stone-100 hover:border-stone-400 text-neutral-700 shadow-sm w-16 h-16 m-1 cursor-pointer
-    dark:bg-neutral-700 dark:border-neutral-600 dark:text-neutral-400 dark:hover:bg-neutral-600 dark:hover:border-neutral-500;
-}
-
-.key-btn-active {
-    @apply bg-amber-300 border-amber-400 hover:bg-amber-400 hover:border-amber-500 text-neutral-800
-    dark:bg-amber-400 dark:border-amber-500 dark:hover:bg-amber-500 dark:hover:border-amber-600 dark:text-neutral-900;
-}
-
-.key-btn-dummy {
-    @apply bg-stone-50 border-stone-200 text-neutral-400
-    dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-600;
-}
-
-.key-1u {
-    @apply w-16;
-}
-
-.key-w-1-25u {
-    @apply w-20;
-}
-
-.key-w-1-5u {
-    @apply w-24;
-}
-
-.key-w-2u {
-    @apply w-32;
-}
-
-.key-h-1-25u {
-    @apply h-20;
-}
-
-.key-h-1-5u {
-    @apply h-24;
-}
-
-.key-h-2u {
-    transform: translateY(-4.5rem);
-    // The top box and the :before extension form one tall key. Drop the
-    // border and rounding where they meet so the two halves join seamlessly.
-    // !important beats the dark:border utility (higher specificity) so the
-    // seam stays borderless in dark mode too.
-    border-bottom-color: transparent !important;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    &:before {
-        content: " ";
-        position: absolute;
-        // Centre horizontally so the extension lines up with the top box's
-        // border box (absolute children otherwise sit inside the 1px border).
-        left: 50%;
-        transform: translate(-50%, 0.5rem);
-        z-index: -1;
-        background: inherit;
-        color: inherit;
-        @apply rounded w-16 h-32 border border-stone-300 shadow-sm dark:border-neutral-600;
-        // Top edge/corners come from the main box; the extension supplies the
-        // sides and bottom, so no seam appears where the two meet. !important
-        // beats the dark:border utility so this stays transparent in dark mode.
-        border-top-color: transparent !important;
-        border-top-left-radius: 0;
-        border-top-right-radius: 0;
-    }
-    // Keep the extension's fill and border in step with the top box on hover.
-    &:hover:before {
-        @apply bg-stone-100 border-stone-400 dark:bg-neutral-600 dark:border-neutral-500;
-    }
-}
-
-.key-rotary {
-    @apply w-20 h-20 rounded-full;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

@@ -11,8 +11,8 @@ import TrayArrowDownIcon from "icons/TrayArrowDown.vue";
 import CloudUploadIcon from "icons/CloudUpload.vue";
 import WifiSettingsIcon from "icons/WifiSettings.vue";
 import CloseIcon from "icons/Close.vue";
+import PowerPlugOffIcon from "icons/PowerPlugOff.vue";
 import LanConnectIcon from "icons/LanConnect.vue";
-import LanDisconnectIcon from "icons/LanDisconnect.vue";
 import IpNetworkIcon from "icons/IpNetwork.vue";
 import WifiStrength1Icon from "icons/WifiStrength1.vue";
 import WifiStrength2Icon from "icons/WifiStrength2.vue";
@@ -384,36 +384,25 @@ onMounted(() => checkNetwork(true));
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-3">
+  <section class="panel flex flex-wrap items-center gap-3 !py-3.5">
     <!-- Transport switch -->
-    <div
-      data-tour="transport"
-      class="inline-flex rounded-md overflow-hidden border border-stone-300 dark:border-stone-600 text-sm"
-    >
+    <div v-slide data-tour="transport" class="segmented">
       <button
         type="button"
-        class="flex items-center justify-center min-w-[7rem] px-6 py-1.5"
-        :class="
-          transport === 'usb'
-            ? 'bg-cyan-600 text-white'
-            : 'bg-white dark:bg-stone-700 text-stone-600 dark:text-stone-300'
-        "
+        class="segment min-w-[6rem]"
+        :aria-pressed="transport === 'usb'"
         @click="transport = 'usb'"
       >
-        <usb-icon :size="18" class="mr-1.5" />
+        <usb-icon :size="18" />
         {{ $t("transportUsb") }}
       </button>
       <button
         type="button"
-        class="flex items-center justify-center min-w-[7rem] px-6 py-1.5"
-        :class="
-          transport === 'network'
-            ? 'bg-cyan-600 text-white'
-            : 'bg-white dark:bg-stone-700 text-stone-600 dark:text-stone-300'
-        "
+        class="segment min-w-[6rem]"
+        :aria-pressed="transport === 'network'"
         @click="transport = 'network'"
       >
-        <lan-connect-icon :size="18" class="mr-1.5" />
+        <lan-connect-icon :size="18" />
         {{ $t("transportNetwork") }}
       </button>
     </div>
@@ -422,175 +411,153 @@ onMounted(() => checkNetwork(true));
     <div
       v-if="!connected"
       data-tour="connect"
-      class="flex items-center flex-wrap justify-center gap-3"
+      class="flex min-w-0 flex-wrap items-center gap-3 sm:ml-auto"
     >
-      <template v-if="transport === 'usb'">
-        <label for="baudRate" class="text-sm">{{ $t("baudRate") }}</label>
-        <select id="baudRate" class="btn" v-model="baudRate">
+      <label v-if="transport === 'usb'" class="flex items-center gap-2">
+        <span class="field-label">{{ $t("baudRate") }}</span>
+        <select v-model="baudRate" class="field">
           <option value="9600">9600</option>
           <option value="19200">19200</option>
           <option value="38400">38400</option>
           <option value="57600">57600</option>
           <option value="115200">115200</option>
         </select>
-      </template>
-      <template v-else>
-        <input
-          type="text"
-          class="text-input"
-          v-model="keyboardUrl"
-          :placeholder="`Ex: http://schnell.local`"
-        />
-      </template>
-      <button class="btn btn-install flex items-center" @click="connect">
-        <connection-icon :size="20" class="self-center mr-2" />
+      </label>
+      <input
+        v-else
+        v-model="keyboardUrl"
+        type="text"
+        class="field w-56"
+        placeholder="Ex: http://schnell.local"
+      />
+      <button type="button" class="btn-primary" @click="connect">
+        <connection-icon :size="18" />
         {{ $t("connect") }}
       </button>
     </div>
 
-    <!-- Actions (after connect) -->
-    <div
-      v-else
-      data-tour="connect"
-      class="flex items-center flex-wrap justify-center gap-3"
-    >
-      <!-- Status -->
-      <span
-        class="flex items-center text-sm text-stone-600 dark:text-stone-300"
-      >
-        <lan-connect-icon
-          v-if="transport === 'network'"
-          :size="20"
-          class="text-lime-500 mr-2"
-        />
-        <usb-icon v-else :size="20" class="text-lime-500 mr-2" />
+    <!-- Status and actions (after connect) -->
+    <template v-else>
+      <span class="flex items-center gap-1.5 text-sm text-ink-soft">
+        <span class="mr-0.5 h-2 w-2 rounded-full bg-success"></span>
         {{ $t("connected") }}
         <template v-if="transport === 'network'">
-          <ip-network-icon :size="18" class="mx-1.5" />
+          <ip-network-icon :size="18" class="ml-1.5" />
           {{ networkInfo.ip || "—" }}
-          <wifi-strength4-icon
-            v-if="networkInfo.rssi > -55"
-            :size="18"
-            class="ml-1.5"
-          />
-          <wifi-strength3-icon
-            v-else-if="networkInfo.rssi > -70"
-            :size="18"
-            class="ml-1.5"
-          />
-          <wifi-strength2-icon
-            v-else-if="networkInfo.rssi > -80"
-            :size="18"
-            class="ml-1.5"
-          />
-          <wifi-strength1-icon
-            v-else-if="networkInfo.rssi > -90"
-            :size="18"
-            class="ml-1.5"
-          />
-          <wifi-strength-alert-outline-icon v-else :size="18" class="ml-1.5" />
+          <wifi-strength4-icon v-if="networkInfo.rssi > -55" :size="18" />
+          <wifi-strength3-icon v-else-if="networkInfo.rssi > -70" :size="18" />
+          <wifi-strength2-icon v-else-if="networkInfo.rssi > -80" :size="18" />
+          <wifi-strength1-icon v-else-if="networkInfo.rssi > -90" :size="18" />
+          <wifi-strength-alert-outline-icon v-else :size="18" />
         </template>
       </span>
 
-      <button class="btn btn-export flex items-center" @click="readConfig">
-        <tray-arrow-down-icon :size="20" class="self-center mr-2" />
-        {{ $t("readKeyConfigFromDevice") }}
-      </button>
-      <button class="btn btn-export flex items-center" @click="uploadConfig">
-        <cloud-upload-icon :size="20" class="self-center mr-2" />
-        {{ $t("uploadKeyConfigToDevice") }}
-      </button>
-      <button
-        v-if="transport === 'usb'"
-        class="btn btn-export flex items-center"
-        @click="openWifiModal"
-      >
-        <wifi-settings-icon :size="20" class="self-center mr-2" />
-        {{ $t("configureWifi") }}
-      </button>
-      <button
-        v-if="transport === 'usb'"
-        class="btn btn-install flex items-center"
-        @click="showSerialMonitor = !showSerialMonitor"
-      >
-        <math-log-icon :size="20" class="self-center mr-2" />
-        {{ $t("toggleSerialMonitor") }}
-      </button>
-      <button class="btn btn-cancel flex items-center" @click="disconnect">
-        <close-icon :size="20" class="self-center mr-2" />
-        {{ $t("disconnect") }}
-      </button>
-    </div>
-
-    <!-- Serial monitor: console docked to the bottom of the viewport -->
-    <Teleport to="body">
       <div
-        v-show="showSerialMonitor"
-        class="fixed bottom-0 inset-x-0 z-40 flex flex-col shadow-[0_-4px_12px_rgba(0,0,0,0.25)]"
+        data-tour="connect"
+        class="flex flex-wrap items-center gap-2 sm:ml-auto"
       >
-        <div
-          class="flex items-center justify-between px-4 py-2 bg-stone-800 text-stone-200 border-t border-stone-700"
-        >
-          <span class="text-sm font-medium flex items-center">
-            <math-log-icon :size="18" class="mr-2" />
+        <button type="button" class="btn" @click="readConfig">
+          <tray-arrow-down-icon :size="18" />
+          {{ $t("readKeyConfigFromDevice") }}
+        </button>
+        <button type="button" class="btn-primary" @click="uploadConfig">
+          <cloud-upload-icon :size="18" />
+          {{ $t("uploadKeyConfigToDevice") }}
+        </button>
+        <template v-if="transport === 'usb'">
+          <button type="button" class="btn" @click="openWifiModal">
+            <wifi-settings-icon :size="18" />
+            {{ $t("configureWifi") }}
+          </button>
+          <button
+            type="button"
+            class="btn"
+            :title="$t('toggleSerialMonitor')"
+            :aria-pressed="showSerialMonitor"
+            @click="showSerialMonitor = !showSerialMonitor"
+          >
+            <math-log-icon :size="18" />
             {{ $t("serialMonitor") }}
-          </span>
-          <div class="flex items-center gap-3">
-            <button
-              class="text-xs text-stone-300 hover:text-white"
-              @click="clearSerialOutput"
-            >
-              {{ $t("clearLog") }}
-            </button>
-            <button
-              class="text-stone-300 hover:text-white"
-              :title="$t('cancel')"
-              @click="showSerialMonitor = false"
-            >
-              <close-icon :size="18" />
-            </button>
+          </button>
+        </template>
+        <button type="button" class="btn btn-danger" @click="disconnect">
+          <power-plug-off-icon :size="18" />
+          {{ $t("disconnect") }}
+        </button>
+      </div>
+    </template>
+
+    <!-- Serial monitor: docked to the bottom of the page (App.vue) -->
+    <Teleport defer to="#dock">
+      <Transition name="sheet">
+        <div
+          v-if="showSerialMonitor"
+          class="glass overflow-hidden rounded-card"
+          data-testid="serial-monitor"
+        >
+          <div class="flex items-center justify-between py-2 pl-5 pr-3">
+            <span class="flex items-center gap-2 text-sm font-semibold">
+              <math-log-icon :size="18" />
+              {{ $t("serialMonitor") }}
+            </span>
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                class="rounded-full px-3 py-1.5 text-sm text-ink-soft hover:bg-fill hover:text-ink"
+                @click="clearSerialOutput"
+              >
+                {{ $t("clearLog") }}
+              </button>
+              <button
+                type="button"
+                class="btn-icon"
+                :aria-label="$t('close')"
+                @click="showSerialMonitor = false"
+              >
+                <close-icon :size="18" />
+              </button>
+            </div>
+          </div>
+          <div
+            ref="serialLog"
+            class="h-56 overflow-auto whitespace-pre-wrap border-t border-line px-5 py-3 font-mono text-[13px] leading-relaxed text-ink-soft"
+          >
+            {{ serialOutput }}
           </div>
         </div>
-        <div
-          ref="serialLog"
-          class="overflow-auto bg-stone-900 text-lime-500 whitespace-pre-wrap p-4 font-mono text-sm h-56"
-        >
-          {{ serialOutput }}
-        </div>
-      </div>
+      </Transition>
     </Teleport>
 
     <Modal
       v-model:isOpen="confirmOpen"
       :title="$t('confirmTitle')"
-      :confirmText="$t('confirm')"
-      :cancelText="$t('cancel')"
       @confirm="onConfirm"
     >
       <template #body>
-        <p class="text-sm text-gray-600 dark:text-gray-300 mt-2">
-          {{ confirmMessage }}
-        </p>
+        <p class="text-sm text-ink-soft">{{ confirmMessage }}</p>
       </template>
     </Modal>
 
     <Modal v-model:isOpen="showWifiModal" :title="$t('configureWifi')">
       <template #body>
-        <div class="mt-4 flex flex-col space-y-3 text-left">
-          <label class="flex flex-col text-sm text-gray-600 dark:text-gray-300">
-            <span class="mb-1 flex items-center justify-between">
-              {{ $t("wifiScannedNetworks") }}
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <label for="wifi-network" class="field-label">
+                {{ $t("wifiScannedNetworks") }}
+              </label>
               <button
                 type="button"
-                class="text-xs text-cyan-600 dark:text-cyan-400 hover:underline disabled:opacity-50 disabled:no-underline"
+                class="text-sm font-medium text-accent hover:underline disabled:no-underline disabled:opacity-50"
                 :disabled="wifiBusy || scanningWifi"
                 @click="scanWifiViaSerial"
               >
                 {{ scanningWifi ? $t("wifiScanning") : $t("wifiRescan") }}
               </button>
-            </span>
+            </div>
             <select
-              class="input-filled w-full cursor-pointer"
+              id="wifi-network"
+              class="field w-full"
               :value="wifiSsid"
               :disabled="scanningWifi || wifiNetworks.length === 0"
               @change="wifiSsid = ($event.target as HTMLSelectElement).value"
@@ -604,47 +571,41 @@ onMounted(() => checkNetwork(true));
                 {{ net.ssid }}
               </option>
             </select>
-          </label>
-          <label class="flex flex-col text-sm text-gray-600 dark:text-gray-300">
-            <span class="mb-1">{{ $t("wifiSsid") }}</span>
+          </div>
+          <label class="flex flex-col gap-2">
+            <span class="field-label">{{ $t("wifiSsid") }}</span>
             <input
               v-model="wifiSsid"
               type="text"
-              class="input-filled w-full"
+              class="field w-full"
               autocomplete="off"
             />
           </label>
-          <label class="flex flex-col text-sm text-gray-600 dark:text-gray-300">
-            <span class="mb-1">{{ $t("wifiPassword") }}</span>
+          <label class="flex flex-col gap-2">
+            <span class="field-label">{{ $t("wifiPassword") }}</span>
             <input
               v-model="wifiPassword"
               type="password"
-              class="input-filled w-full"
+              class="field w-full"
               autocomplete="off"
             />
           </label>
-          <p class="text-xs text-gray-500 dark:text-gray-400">
-            {{ $t("wifiConfigHint") }}
-          </p>
+          <p class="text-xs text-ink-muted">{{ $t("wifiConfigHint") }}</p>
         </div>
       </template>
       <template #footer>
+        <button type="button" class="btn" @click="showWifiModal = false">
+          {{ $t("cancel") }}
+        </button>
         <button
           type="button"
-          class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:hover:bg-green-600 sm:ml-3 sm:w-auto sm:text-sm"
+          class="btn-primary"
           :disabled="wifiBusy || scanningWifi || !wifiSsid"
           @click="updateWifiViaSerial"
         >
           {{ $t("confirm") }}
         </button>
-        <button
-          type="button"
-          class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-stone-600 shadow-sm px-4 py-2 bg-white dark:bg-stone-700 text-base font-medium text-gray-700 dark:text-gray-200 hover:text-gray-500 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-          @click="showWifiModal = false"
-        >
-          {{ $t("cancel") }}
-        </button>
       </template>
     </Modal>
-  </div>
+  </section>
 </template>

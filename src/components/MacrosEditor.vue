@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, computed } from "vue";
+import { ref, reactive } from "vue";
 import draggable from "vuedraggable";
 
 import "vue3-json-viewer/dist/vue3-json-viewer.css";
@@ -7,7 +7,7 @@ import "vue3-json-viewer/dist/vue3-json-viewer.css";
 import PlusIcon from "icons/Plus.vue";
 import MenuRightIcon from "icons/MenuRight.vue";
 import MenuLeftIcon from "icons/MenuLeft.vue";
-import CloseIcon from "icons/Close.vue";
+import BroomIcon from "icons/Broom.vue";
 import DragHorizontalVariantIcon from "icons/DragHorizontalVariant.vue";
 
 import { getSpecialKeyCode, checkSpecialKey } from "../utils/specialKeyHandler";
@@ -34,10 +34,6 @@ let keyStrokes: number[] = reactive([]);
 const typeList: string[] = ["Key Strokes", "String", "String w/ Enter"];
 const macros: Macro[] = reactive([]);
 const isDragging = ref(false);
-
-const darkMode = computed(() => {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-});
 
 /**
  * Initialize current layout's data
@@ -172,93 +168,92 @@ initializeLayout();
 </script>
 
 <template>
-  <div data-tour="macros">
-    <div class="flex mb-2">
-      <button class="btn btn-install flex" @click="addMacro">
-        <plus-icon :size="18" class="self-center mr-2" />
-        {{ $t("addMacro") }}
-      </button>
-      <button class="btn btn-reset flex" @click="removeEmptyMacros">
-        <close-icon :size="18" class="self-center mr-2" />
+  <section class="panel flex flex-col gap-4" data-tour="macros">
+    <div class="flex flex-wrap items-center gap-2">
+      <h2 class="mr-auto text-lg font-semibold">{{ $t("macro") }}</h2>
+      <button type="button" class="btn" @click="removeEmptyMacros">
+        <broom-icon :size="18" />
         {{ $t("removeEmptyMacro") }}
+      </button>
+      <button type="button" class="btn-primary" @click="addMacro">
+        <plus-icon :size="18" />
+        {{ $t("addMacro") }}
       </button>
     </div>
 
-    <div class="overflow-y-auto overflow-x-hidden" style="max-height: 30rem">
+    <!-- The negative margin leaves room for the fields' focus ring. -->
+    <div
+      class="-mx-2 max-h-[30rem] min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 xl:max-h-none"
+    >
       <draggable
         :list="macros"
+        class="flex flex-col gap-2.5"
+        handle=".handle"
+        item-key="name"
         @start="isDragging = true"
         @end="
           isDragging = false;
           updateOuputData();
         "
-        handle=".handle"
-        item-key="name"
       >
         <template #item="{ element: macro, index }">
-          <div
-            class="grid grid-cols-12 w-full"
-            style="width: calc(100% - 12px)"
-          >
-            <span
-              :class="`col-span-12 text ml-2 flex ${
-                isSelectingMacro ? 'hover:text-amber-400 cursor-pointer' : ''
-              }`"
+          <div class="flex flex-col gap-2 rounded-panel bg-surface-subtle p-3">
+            <div
+              class="flex items-center gap-1.5 text-sm text-ink-muted"
+              :class="isSelectingMacro ? 'cursor-pointer hover:text-accent' : ''"
               @click="$emit('update:modelValue', index)"
             >
               <drag-horizontal-variant-icon
-                :size="24"
-                class="mr-2 handle cursor-grab active:cursor-grabbing"
+                :size="20"
+                class="handle cursor-grab active:cursor-grabbing"
               />
-              <menu-right-icon
-                v-if="isSelectingMacro"
-                :size="24"
-                class="arrow self-center mr-2"
+              <menu-right-icon v-if="isSelectingMacro" :size="20" class="arrow" />
+              <span class="tabular-nums">{{ `Macro ${index}` }}</span>
+              <menu-left-icon v-if="isSelectingMacro" :size="20" class="arrow" />
+            </div>
+            <div class="flex gap-2">
+              <input
+                v-model.lazy="macro.name"
+                type="text"
+                placeholder="Macro Name"
+                class="field min-w-0 flex-1"
+                @change="updateOuputData"
               />
-              {{ `Macro ${index}` }}
-              <menu-left-icon
-                v-if="isSelectingMacro"
-                :size="24"
-                class="arrow self-center ml-2"
-              />
-            </span>
-            <select
-              class="col-span-5 btn"
-              :value="macro.type"
-              @change="updateMacroType(index, $event)"
-            >
-              <option
-                v-for="(type, j) in typeList"
-                :key="type + index + j"
-                :value="j"
+              <select
+                class="field w-[9.5rem] shrink-0"
+                :value="macro.type"
+                @change="updateMacroType(index, $event)"
               >
-                {{ type }}
-              </option>
-            </select>
-            <input
-              type="text"
-              placeholder="Macro Name"
-              class="col-span-7 w-full text-input"
-              v-model.lazy="macro.name"
-              @change="updateOuputData"
-            />
+                <option
+                  v-for="(type, j) in typeList"
+                  :key="type + index + j"
+                  :value="j"
+                >
+                  {{ type }}
+                </option>
+              </select>
+            </div>
             <input
               v-if="macro.type === 1 || macro.type === 2"
+              v-model="macro.stringContent"
               type="text"
               placeholder="Type string here..."
-              class="col-span-12 w-full text-input"
-              v-model="macro.stringContent"
+              class="field w-full"
               @input="updateOuputData"
             />
             <div
               v-else
-              class="col-span-12 w-full text-input outline-0 cursor-pointer h-9"
+              class="field flex min-h-[2.25rem] cursor-pointer flex-wrap items-center gap-1 !py-1"
               :class="activeMacroIndex === index ? 'macro-active' : ''"
-              @click="toggleActive(index)"
               tabindex="0"
+              @click="toggleActive(index)"
               @keydown.prevent="updateKeyStorkes($event)"
             >
-              <span v-for="key in macro.keyStrokes" class="label">
+              <span
+                v-for="(key, k) in macro.keyStrokes"
+                :key="k"
+                class="keycap"
+              >
                 {{
                   checkSpecialKey(key) === ""
                     ? String.fromCharCode(key) === " "
@@ -272,26 +267,23 @@ initializeLayout();
         </template>
       </draggable>
     </div>
-  </div>
+  </section>
 </template>
 
 <style scoped lang="scss">
-.macro-active {
-  @apply bg-amber-300 hover:bg-amber-400
-  dark:bg-amber-400 dark:hover:bg-amber-500 dark:text-neutral-900;
+// Recording key strokes. Doubled class to match .field.field.
+.macro-active.macro-active {
+  border-color: transparent;
+  outline: 2px solid var(--sk-accent);
+  background-color: color-mix(in srgb, var(--sk-accent) 14%, var(--sk-field));
 }
+
 .arrow {
   animation: flashing 1s infinite;
 }
 
 @keyframes flashing {
-  0% {
-    opacity: 0;
-  }
   50% {
-    opacity: 1;
-  }
-  100% {
     opacity: 0;
   }
 }

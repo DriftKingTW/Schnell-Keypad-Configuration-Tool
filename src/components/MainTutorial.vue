@@ -92,7 +92,7 @@ const start = async () => {
     popoverClass: "schnell-tour",
     overlayOpacity: 0.8,
     stagePadding: 8,
-    stageRadius: 8,
+    stageRadius: 16,
     onDestroyed: () => {
       tour = null;
       // Seen once is enough; the header button replays it.
@@ -127,66 +127,75 @@ onBeforeUnmount(() => tour?.destroy());
 <style lang="scss">
 // Ring the highlighted control so it stands out on the dark theme too.
 .driver-active .driver-active-element {
-  outline: 2px solid #84cc16; // lime-500
+  outline: 2px solid var(--sk-accent);
   outline-offset: 6px;
-  border-radius: 6px;
+  // Plus the offset: the stage's own corners (stageRadius), so the ring fits.
+  border-radius: 10px;
 }
 
 .driver-popover.schnell-tour {
   max-width: 420px;
+  border-radius: var(--sk-radius-panel);
+  background-color: var(--sk-surface);
+  padding: 1.25rem;
+  color: var(--sk-ink);
+  font-family: inherit;
+
+  .driver-popover-title,
+  .driver-popover-description,
+  .driver-popover-progress-text,
+  .driver-popover-navigation-btns button {
+    font-family: inherit;
+  }
 
   .driver-popover-title {
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
     padding-right: 1.25rem; // clear the close button
   }
 
-  .driver-popover-description ul {
-    list-style: disc;
-    padding-left: 1.25rem;
-    margin-top: 0.25rem;
+  .driver-popover-description {
+    color: var(--sk-ink-soft);
+
+    ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+      margin-top: 0.25rem;
+    }
 
     li + li {
       margin-top: 0.375rem;
     }
   }
 
-  .driver-popover-navigation-btns button {
-    text-shadow: none;
-  }
-}
-
-.dark .driver-popover.schnell-tour {
-  background-color: #292524; // stone-800
-  color: #f5f5f4; // stone-100
-
-  .driver-popover-title,
-  .driver-popover-description {
-    color: inherit;
-  }
-
   .driver-popover-progress-text,
   .driver-popover-close-btn {
-    color: #a8a29e; // stone-400
+    color: var(--sk-ink-muted);
   }
 
   .driver-popover-navigation-btns button {
-    background-color: #44403c; // stone-700
-    border-color: #57534e; // stone-600
-    color: #f5f5f4;
+    border: 1px solid var(--sk-field-edge);
+    border-radius: 9999px;
+    background-color: var(--sk-field);
+    padding: 0.375rem 0.875rem;
+    color: var(--sk-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-shadow: none;
+  }
+
+  .driver-popover-navigation-btns .driver-popover-next-btn {
+    border-color: transparent;
+    background-color: var(--sk-accent);
+    color: var(--sk-on-accent);
+    font-weight: 600;
   }
 
   // The arrow is drawn with borders in the popover's colour.
-  .driver-popover-arrow-side-left.driver-popover-arrow {
-    border-left-color: #292524;
-  }
-  .driver-popover-arrow-side-right.driver-popover-arrow {
-    border-right-color: #292524;
-  }
-  .driver-popover-arrow-side-top.driver-popover-arrow {
-    border-top-color: #292524;
-  }
-  .driver-popover-arrow-side-bottom.driver-popover-arrow {
-    border-bottom-color: #292524;
+  @each $side in left, right, top, bottom {
+    .driver-popover-arrow-side-#{$side}.driver-popover-arrow {
+      border-#{$side}-color: var(--sk-surface);
+    }
   }
 }
 </style>

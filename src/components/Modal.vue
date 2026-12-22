@@ -1,93 +1,136 @@
+<script lang="ts">
+// Open dialogs, topmost last: Esc and Tab only reach the one on top.
+const stack: symbol[] = [];
+</script>
+
+<script setup lang="ts">
+import { nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import CloseIcon from "icons/Close.vue";
+
+const props = withDefaults(
+  defineProps<{
+    isOpen: boolean;
+    title: string;
+    confirmText?: string;
+    cancelText?: string;
+    /** Leave out the buttons, for a dialog whose content has its own. */
+    hideFooter?: boolean;
+    /** Tailwind max-width class. */
+    width?: string;
+  }>(),
+  { width: "sm:max-w-md" }
+);
+const emit = defineEmits<{
+  (e: "update:isOpen", value: boolean): void;
+  (e: "confirm"): void;
+}>();
+
+const { t } = useI18n();
+const panel = ref<HTMLElement | null>(null);
+const id = Symbol();
+let opener: HTMLElement | null = null;
+
+const close = () => emit("update:isOpen", false);
+const onConfirm = () => {
+  emit("confirm");
+  close();
+};
+
+const trapTab = (e: KeyboardEvent) => {
+  const items = Array.from(
+    panel.value?.querySelectorAll<HTMLElement>(
+      "button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex='0']"
+    ) ?? []
+  );
+  if (!items.length) return;
+  const at = items.indexOf(document.activeElement as HTMLElement);
+  if (e.shiftKey ? at <= 0 : at === -1 || at === items.length - 1) {
+    e.preventDefault();
+    items[e.shiftKey ? items.length - 1 : 0].focus();
+  }
+};
+
+const onKeydown = (e: KeyboardEvent) => {
+  // defaultPrevented: the content used the key, e.g. assigning Esc to the knob.
+  if (e.defaultPrevented || e.isComposing || stack[stack.length - 1] !== id)
+    return;
+  if (e.key === "Escape") close();
+  else if (e.key === "Tab") trapTab(e);
+};
+
+const release = () => {
+  document.removeEventListener("keydown", onKeydown);
+  const at = stack.indexOf(id);
+  if (at === -1) return;
+  stack.splice(at, 1);
+  opener?.focus();
+  opener = null;
+};
+
+watch(
+  () => props.isOpen,
+  async (open) => {
+    if (!open) return release();
+    opener = document.activeElement as HTMLElement | null;
+    stack.push(id);
+    document.addEventListener("keydown", onKeydown);
+    await nextTick();
+    panel.value?.focus();
+  }
+);
+onBeforeUnmount(release);
+</script>
+
 <template>
-  <div v-if="isOpen" class="fixed z-10 inset-0 overflow-y-auto">
-    <div
-      class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0"
-    >
+  <Teleport to="body">
+    <Transition name="fade">
       <div
-        class="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
-        aria-hidden="true"
-        @click="closeModal"
-      ></div>
-      <div
-        class="inline-block align-bottom bg-white dark:bg-stone-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-headline"
+        v-if="isOpen"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       >
-        <div class="bg-white dark:bg-stone-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-          <slot name="header">
-            <h3
-              class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100"
-              id="modal-headline"
-            >
-              {{ title }}
-            </h3>
-          </slot>
-          <slot name="body"></slot>
-        </div>
         <div
-          class="bg-gray-50 dark:bg-stone-900 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse"
+          class="absolute inset-0 bg-black/50"
+          aria-hidden="true"
+          @click="close"
+        ></div>
+        <div
+          ref="panel"
+          class="relative flex max-h-full w-full flex-col rounded-card bg-surface shadow-xl outline-none"
+          :class="width"
+          role="dialog"
+          aria-modal="true"
+          tabindex="-1"
+          :aria-label="title"
         >
-          <slot name="footer">
+          <div
+            class="flex shrink-0 items-center justify-between border-b border-line py-3 pl-5 pr-3"
+          >
+            <h2 class="text-[17px] font-semibold">{{ title }}</h2>
             <button
               type="button"
-              class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm"
-              @click="onConfirm"
+              class="btn-icon"
+              :aria-label="t('close')"
+              @click="close"
             >
-              {{ confirmText }}
+              <close-icon :size="20" />
             </button>
-            <button
-              v-if="showCancel"
-              type="button"
-              class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-stone-600 shadow-sm px-4 py-2 bg-white dark:bg-stone-700 text-base font-medium text-gray-700 dark:text-gray-200 hover:text-gray-500 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-              @click="onCancel"
-            >
-              {{ cancelText }}
-            </button>
-          </slot>
+          </div>
+          <div class="min-h-0 flex-1 overflow-y-auto p-5">
+            <slot name="body"></slot>
+          </div>
+          <div v-if="!hideFooter" class="flex justify-end gap-2 px-5 pb-5">
+            <slot name="footer">
+              <button type="button" class="btn" @click="close">
+                {{ cancelText ?? t("cancel") }}
+              </button>
+              <button type="button" class="btn-primary" @click="onConfirm">
+                {{ confirmText ?? t("confirm") }}
+              </button>
+            </slot>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
+    </Transition>
+  </Teleport>
 </template>
-
-<script lang="ts">
-export default {
-  props: {
-    isOpen: {
-      type: Boolean,
-      default: false,
-    },
-    title: {
-      type: String,
-      default: "Modal Title",
-    },
-    showCancel: {
-      type: Boolean,
-      default: true,
-    },
-    confirmText: {
-      type: String,
-      default: "OK",
-    },
-    cancelText: {
-      type: String,
-      default: "Cancel",
-    },
-  },
-  emits: ["update:isOpen", "confirm", "cancel"],
-  methods: {
-    closeModal() {
-      this.$emit("update:isOpen", false);
-    },
-    onConfirm() {
-      this.$emit("confirm");
-      this.closeModal();
-    },
-    onCancel() {
-      this.$emit("cancel");
-      this.closeModal();
-    },
-  },
-};
-</script>
