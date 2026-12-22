@@ -16,5 +16,7 @@ export const placeStyle = ({ x, y, w = 1, h = 1, tilt = 0 }: Place) => ({
   "--y": y,
   "--w": w,
   "--h": h,
-  rotate: `${tilt}deg`,
+  // Even 0deg makes a stacking context, which would keep a tooltip in it under
+  // the keys.
+  rotate: tilt ? `${tilt}deg` : undefined,
 });

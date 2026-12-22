@@ -26,6 +26,9 @@ const PARTS: Part[] = [
   { name: "system3", look: "part-button", x: 5.685, y: 5.31, w: 0.35, h: 0.35 },
   { name: "toggle", look: "part-edge part-toggle", x: 6.355, y: 5.81, w: 0.84, h: 0.14 },
 ];
+
+// Their tips open downwards: above, they would cover the cable.
+const TIP_BELOW = ["usb", "boot", "reset", "battery", "system1", "system2"];
 </script>
 
 <template>
@@ -59,7 +62,10 @@ const PARTS: Part[] = [
     <OledScreen v-if="name === 'screen'" :layout-title="layoutTitle ?? ''" />
     <div
       class="part-tip"
-      :class="place.x < 3 ? 'left-0' : 'right-0'"
+      :class="[
+        place.x < 3 ? 'left-0' : 'right-0',
+        { 'part-tip-below': TIP_BELOW.includes(name) },
+      ]"
       aria-hidden="true"
     >
       <strong class="block font-semibold">
@@ -112,9 +118,6 @@ const PARTS: Part[] = [
 }
 
 .part-info {
-  // Down again only once its tip has faded out (150ms), not under the keys.
-  z-index: 0;
-  transition: z-index 0s 150ms;
   cursor: help;
 
   // A finger or a pointer needs more than a dot to aim at.
@@ -125,9 +128,6 @@ const PARTS: Part[] = [
   }
   &:hover,
   &:focus {
-    z-index: 2;
-    transition-delay: 0s;
-
     .part-tip {
       opacity: 1;
     }
@@ -159,7 +159,7 @@ const PARTS: Part[] = [
 .part-light {
   border-radius: 9999px;
   background-color: #48484a;
-  transition: background-color 300ms, z-index 0s 150ms;
+  transition: background-color 300ms;
 
   &.part-light-on {
     background-color: #34d399;
@@ -237,6 +237,13 @@ const PARTS: Part[] = [
 
 .part-tip {
   @apply pointer-events-none absolute w-max max-w-[11rem] whitespace-pre-line rounded-lg bg-ink px-2.5 py-1.5 text-left text-xs font-medium text-canvas opacity-0 shadow-lg transition-opacity duration-150 sm:max-w-xs;
+  // Only the tip is above the keys and the cable, not the part it belongs to.
+  z-index: 2;
   bottom: calc(100% + 0.5rem);
+
+  &.part-tip-below {
+    top: calc(100% + 0.5rem);
+    bottom: auto;
+  }
 }
 </style>
