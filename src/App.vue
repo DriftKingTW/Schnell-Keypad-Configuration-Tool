@@ -48,6 +48,7 @@ import { key } from "./store";
 import ToggleCheckbox from "@/components/ToggleCheckbox.vue";
 import TTHelp from "@/components/TTHelp.vue";
 import DeviceConnection from "./components/DeviceConnection.vue";
+import DeviceInfo from "@/components/DeviceInfo.vue";
 import CloudConfigModal from "@/components/CloudConfigModal.vue";
 import CheckCircleIcon from "icons/CheckCircle.vue";
 import AlertCircleIcon from "icons/AlertCircle.vue";
@@ -1283,6 +1284,10 @@ initializeLayout();
               </template>
             </div>
           </div>
+          <DeviceInfo
+            class="mt-3"
+            :latest-firmware="firmwareIndex?.stable.latest"
+          />
           <div class="mt-3 flex items-start justify-between gap-4">
             <ToggleCheckbox
               v-model="wholeKeypad"
