@@ -164,8 +164,9 @@ const toggleActive = (index: number, reIndex: number = -1) => {
  *
  */
 const updateKey = (e: any) => {
-  // Do nothing if there's no key activited
-  if (!validateKeyLocation()) return;
+  // Do nothing if there's no key activited: Esc then closes the dialog
+  if (!validateKeyLocation() || currentREIndex.value === -1) return;
+  e.preventDefault();
 
   const specialKeyCode = getSpecialKeyCode(e.code);
 
@@ -325,7 +326,7 @@ initializeLayout();
           class="keypad"
           tabindex="0"
           data-testid="knob-keys"
-          @keydown.prevent="updateKey($event)"
+          @keydown="updateKey($event)"
         >
           <div class="key-row">
             <span
