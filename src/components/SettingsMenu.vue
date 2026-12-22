@@ -5,8 +5,6 @@ import CogOutlineIcon from "icons/CogOutline.vue";
 import AppMenu from "@/components/AppMenu.vue";
 import { APPEARANCES, useAppearance } from "@/composables/useAppearance";
 
-defineProps<{ panelClass?: string }>();
-
 const { t, locale } = useI18n();
 const { appearance } = useAppearance();
 
@@ -32,7 +30,7 @@ const setLanguage = (value: string) => {
 </script>
 
 <template>
-  <AppMenu :panel-class="`w-64 space-y-3 p-4 ${panelClass ?? ''}`">
+  <AppMenu panel-class="nav-menu space-y-3 p-4">
     <template #trigger="{ open, toggle }">
       <button
         type="button"
@@ -42,7 +40,7 @@ const setLanguage = (value: string) => {
         @click="toggle"
       >
         <cog-outline-icon :size="20" />
-        <span class="sr-only xl:not-sr-only">{{ $t("settings") }}</span>
+        <span class="sr-only lg:not-sr-only">{{ $t("settings") }}</span>
       </button>
     </template>
 

@@ -115,6 +115,11 @@
 }
 
 @layer base {
+  // Scrolling to something keeps it clear of the navigation bar.
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
   body {
     @apply bg-canvas text-ink font-sans antialiased;
   }
@@ -154,19 +159,13 @@
     box-shadow: var(--sk-glass-shadow);
   }
 
-  // The navigation: a floating bar on phones, beside the page from sm up, where
-  // it takes the cards' edge and shadow.
+  // The navigation bar: thinner glass, the page scrolls under it.
   .glass-nav {
     border: 1px solid var(--sk-glass-edge);
     background-color: var(--sk-glass);
     -webkit-backdrop-filter: blur(24px) saturate(190%);
     backdrop-filter: blur(24px) saturate(190%);
     box-shadow: var(--sk-glass-shadow);
-
-    @media (min-width: 640px) {
-      border-color: transparent;
-      box-shadow: var(--sk-card-shadow);
-    }
   }
 
   .menu {
@@ -241,7 +240,7 @@
   }
 
   .nav-item {
-    @apply flex h-11 w-full items-center justify-center gap-3 whitespace-nowrap rounded-full text-sm text-ink-soft;
+    @apply flex h-10 w-10 items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm text-ink-soft lg:w-auto lg:px-3.5;
 
     &:hover,
     &[aria-expanded="true"] {
@@ -250,12 +249,12 @@
     &:active {
       transform: scale(0.96);
     }
+  }
 
-    @media (min-width: 1280px) {
-      height: 2.5rem;
-      justify-content: flex-start;
-      padding-inline: 0.75rem;
-    }
+  // A menu of the navigation bar: as wide as the bar on phones, under its own
+  // button from sm up.
+  .nav-menu {
+    @apply inset-x-0 top-full mt-3 origin-top sm:left-auto sm:mt-4 sm:w-64 sm:origin-top-right;
   }
 
   // Text fields and selects. Doubled class: the forms plugin styles

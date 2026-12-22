@@ -861,24 +861,22 @@ initializeLayout();
 
 <template>
   <div
-    class="min-h-screen bg-canvas text-ink sm:flex sm:justify-center"
+    class="flex min-h-screen flex-col items-center bg-canvas text-ink"
     @dragenter="onDragEnter"
   >
-    <!-- Navigation: a floating bar on phones, a glass sidebar on wider screens
-         (icons only below xl). -->
-    <aside
-      class="glass-nav fixed inset-x-4 bottom-4 z-30 flex h-16 items-center gap-1 rounded-full px-2 sm:sticky sm:inset-x-auto sm:bottom-auto sm:top-3 sm:m-3 sm:h-[calc(100vh-1.5rem)] sm:w-16 sm:shrink-0 sm:flex-col sm:rounded-card sm:p-2 xl:w-56 xl:p-3"
+    <!-- Navigation: a glass bar that stays at the top (icons only below lg).
+         Its margins and width line up with the cards in <main>. -->
+    <nav
+      class="glass-nav sticky top-3 z-30 mt-3 flex h-14 w-[calc(100%-2rem)] max-w-[1232px] shrink-0 items-center gap-1 rounded-full pl-5 pr-2 sm:w-[calc(100%-3rem)]"
     >
-      <div
-        class="hidden items-center gap-2.5 pb-4 pt-2 sm:flex xl:w-full xl:px-2"
-      >
+      <div class="mr-auto flex items-center gap-2.5">
         <img
           :src="`${baseUrl}logo_dark.svg`"
           alt=""
-          class="h-5 w-auto invert dark:invert-0 xl:h-6"
+          class="h-6 w-auto invert dark:invert-0"
         />
         <span
-          class="brand-font sr-only translate-y-px whitespace-nowrap text-xl tracking-wide xl:not-sr-only"
+          class="brand-font sr-only translate-y-px whitespace-nowrap text-xl tracking-wide sm:not-sr-only"
         >
           Schnell 32
         </span>
@@ -886,9 +884,9 @@ initializeLayout();
 
       <!-- Firmware: version + old versions + install -->
       <AppMenu
-        class="w-full sm:relative"
+        class="sm:relative"
         data-tour="firmware"
-        panel-class="bottom-full left-0 mb-3 w-64 origin-bottom-left p-4 sm:bottom-auto sm:left-full sm:top-0 sm:mb-0 sm:ml-4 sm:origin-top-left"
+        panel-class="nav-menu p-4"
       >
         <template #trigger="{ open, toggle }">
           <button
@@ -899,7 +897,7 @@ initializeLayout();
             @click="toggle"
           >
             <tray-arrow-down-icon :size="20" />
-            <span class="sr-only xl:not-sr-only">
+            <span class="sr-only lg:not-sr-only">
               {{ $t("firmwareInstall") }}
             </span>
           </button>
@@ -941,9 +939,9 @@ initializeLayout();
 
       <!-- Export config (copy / download) -->
       <AppMenu
-        class="w-full sm:relative"
+        class="sm:relative"
         data-tour="export"
-        panel-class="bottom-full left-0 mb-3 w-64 origin-bottom-left p-1.5 sm:bottom-auto sm:left-full sm:top-0 sm:mb-0 sm:ml-4 sm:origin-top-left"
+        panel-class="nav-menu p-1.5"
       >
         <template #trigger="{ open, toggle }">
           <button
@@ -954,7 +952,7 @@ initializeLayout();
             @click="toggle"
           >
             <export-icon :size="20" />
-            <span class="sr-only xl:not-sr-only">{{ $t("exportConfig") }}</span>
+            <span class="sr-only lg:not-sr-only">{{ $t("exportConfig") }}</span>
           </button>
         </template>
         <template #default="{ close }">
@@ -993,7 +991,7 @@ initializeLayout();
         @click="openCloudModal"
       >
         <account-outline-icon :size="20" />
-        <span class="sr-only xl:not-sr-only">
+        <span class="sr-only lg:not-sr-only">
           {{ cloudUser ? $t("cloud.myConfigs") : $t("cloud.signIn") }}
         </span>
       </button>
@@ -1001,24 +999,21 @@ initializeLayout();
       <button
         type="button"
         data-tour="replay"
-        class="nav-item sm:mt-auto"
+        class="nav-item"
         :title="$t('tutorial.buttonShow')"
         @click="showTutorial = !showTutorial"
       >
         <book-open-variant-icon :size="20" />
-        <span class="sr-only xl:not-sr-only">
+        <span class="sr-only lg:not-sr-only">
           {{ $t("tutorial.buttonShow") }}
         </span>
       </button>
 
-      <SettingsMenu
-        class="w-full sm:relative"
-        panel-class="bottom-full right-0 mb-3 origin-bottom-right sm:bottom-0 sm:left-full sm:right-auto sm:mb-0 sm:ml-4 sm:origin-bottom-left"
-      />
-    </aside>
+      <SettingsMenu class="sm:relative" />
+    </nav>
 
     <main
-      class="flex min-w-0 max-w-[1280px] flex-1 flex-col gap-4 px-4 pb-28 pt-5 sm:px-6 sm:pb-6 sm:pt-6"
+      class="flex w-full max-w-[1280px] flex-1 flex-col gap-4 px-4 pb-6 pt-5 sm:px-6 sm:pt-6"
     >
       <header class="flex flex-wrap items-center justify-between gap-3">
         <h1
@@ -1265,7 +1260,7 @@ initializeLayout();
       <!-- The serial monitor (DeviceConnection) docks here. -->
       <div
         id="dock"
-        class="sticky bottom-24 z-20 empty:hidden sm:bottom-3"
+        class="sticky bottom-3 z-20 empty:hidden"
       ></div>
     </main>
 
@@ -1313,7 +1308,7 @@ initializeLayout();
     <Transition name="sheet">
       <div
         v-show="showToast"
-        class="pointer-events-none fixed inset-x-4 bottom-24 z-[70] flex justify-center sm:bottom-6"
+        class="pointer-events-none fixed inset-x-4 bottom-6 z-[70] flex justify-center"
         role="status"
       >
         <div
