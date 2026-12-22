@@ -108,7 +108,7 @@
     "step1": "Click a key on the keypad.",
     "step2": "Under \"{target}\", pick the layout to switch to.",
     "step3": "Click \"{assign}\". Note that this makes the same key in the target layout a TT key too.",
-    "global": "\"{global}\" makes this key a TT key in every layout, so that you can switch to the chosen layout from any of them.",
+    "global": "\"{global}\" makes this key a TT key in every layout, so that you can switch to the chosen layout from any of them. A double-tap stays there and a second one does not go back: use the toggle switch.",
     "inOrder": "Layouts are used in order: pick layout {n} first"
   },
   "ttLayout": "Choose target TT layout",

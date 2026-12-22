@@ -477,7 +477,8 @@ const assignFnKey = () => {
 
 /**
  * Make the active key a TT key, in the target layout too: the firmware only
- * switches back if the key is a TT key there as well
+ * switches back if the key is a TT key there as well. There it leads back to
+ * this layout, so that a double-tap goes back and forth
  *
  */
 const assignTTKey = () => {
@@ -519,7 +520,7 @@ const assignTTKey = () => {
   } else {
     configJsonArray[ttLayoutIndex.value].keyInfo[currentKeyLocation.row][
       currentKeyLocation.col
-    ] = `TT_${ttLayoutIndex.value}`;
+    ] = `TT_${currentLayoutIndex.value}`;
   }
 
   // A new layout needs its knob entry too.
