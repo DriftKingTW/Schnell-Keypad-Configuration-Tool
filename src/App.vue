@@ -1029,7 +1029,9 @@ initializeLayout();
     <main
       class="flex w-full max-w-[1280px] flex-1 flex-col gap-4 px-4 pb-6 pt-5 sm:px-6 sm:pt-6"
     >
-      <header class="flex flex-wrap items-center justify-between gap-3">
+      <!-- In line with what is inside the cards: at their edge it would stick out
+           past the round corners above and below. -->
+      <header class="flex flex-wrap items-center justify-between gap-3 px-5">
         <h1
           class="text-[34px] font-bold leading-tight tracking-tight sm:text-3xl"
         >
