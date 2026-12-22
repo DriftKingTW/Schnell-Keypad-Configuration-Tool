@@ -464,52 +464,39 @@
     }
   }
 
-  // The metal knob: a rim around a turned face, which catches the light in
-  // wedges.
+  // The knob: a flat disc with a lighter top.
   .knob-face {
     position: relative;
     display: block;
+    border: 1px solid var(--knob-edge);
     border-radius: 9999px;
-    background: linear-gradient(135deg, var(--knob-light), var(--knob-dark));
-    box-shadow: 0 0 0 1px var(--knob-edge), var(--sk-key-shadow);
+    background-color: var(--knob);
 
     &::before {
       content: "";
       position: absolute;
-      inset: 13%;
+      inset: 16%;
       border-radius: inherit;
-      background: conic-gradient(
-        from 20deg,
-        var(--knob-dark),
-        var(--knob-light) 12%,
-        var(--knob-mid) 25%,
-        var(--knob-dark) 50%,
-        var(--knob-light) 62%,
-        var(--knob-mid) 75%,
-        var(--knob-dark)
-      );
+      background-color: var(--knob-top);
     }
   }
 
   .knob-gold {
-    --knob-light: #ffe08a;
-    --knob-mid: #e3ae2f;
-    --knob-dark: #b57f14;
-    --knob-edge: #96690f;
+    --knob: #d9a63a;
+    --knob-top: #e8bd5c;
+    --knob-edge: #b98a28;
   }
 
   .knob-black {
-    --knob-light: #6b6b70;
-    --knob-mid: #3a3a3d;
-    --knob-dark: #1f1f21;
-    --knob-edge: #48484a;
+    --knob: #2c2c2e;
+    --knob-top: #3d3d40;
+    --knob-edge: #6e6e73;
   }
 
   .knob-silver {
-    --knob-light: #fbfbfd;
-    --knob-mid: #cfcfd5;
-    --knob-dark: #9b9ba3;
-    --knob-edge: #8e8e93;
+    --knob: #c3c3c9;
+    --knob-top: #dcdce1;
+    --knob-edge: #a4a4ab;
   }
 
   // The keycap choices in the settings.
