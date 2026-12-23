@@ -720,6 +720,9 @@ const openCloudModal = () => {
 // Key usage statistics.
 const { usageConsent } = useKeyUsage();
 const showUsage = ref(false);
+const deviceConnection = ref<InstanceType<typeof DeviceConnection> | null>(
+  null
+);
 
 // Suggest the current layout's title as the default save name.
 const cloudSuggestedName = computed(
@@ -953,6 +956,7 @@ initializeLayout();
         <esp-web-install-button
           :manifest="manifestJSON"
           class="mt-4 block w-full text-ink-muted"
+          @click.capture="deviceConnection?.disconnectSerial()"
         >
           <button slot="activate" type="button" class="btn-primary w-full">
             <tray-arrow-down-icon :size="18" />
@@ -1075,6 +1079,7 @@ initializeLayout();
       </header>
 
       <DeviceConnection
+        ref="deviceConnection"
         :configString="configToSerialData"
         @config-read="onSerialConfigRead"
       />

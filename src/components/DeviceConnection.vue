@@ -106,6 +106,9 @@ const disconnectSerial = async () => {
   deviceStatus.info = null;
 };
 
+// The firmware installer opens the port itself, and cannot while it is in use.
+defineExpose({ disconnectSerial });
+
 const readSerialData = async () => {
   const textDecoder = new TextDecoderStream();
   if (port.value && (port.value as any).readable) {
