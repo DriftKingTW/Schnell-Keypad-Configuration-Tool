@@ -22,7 +22,10 @@ import UsagePrivacy from "@/components/UsagePrivacy.vue";
 import UsageYear from "@/components/UsageYear.vue";
 
 const props = defineProps<{ isOpen: boolean }>();
-const emit = defineEmits<{ (e: "update:isOpen", value: boolean): void }>();
+const emit = defineEmits<{
+  (e: "update:isOpen", value: boolean): void;
+  (e: "update-firmware"): void;
+}>();
 
 const { t, locale } = useI18n();
 const store = useStore(key);
@@ -210,9 +213,23 @@ const monthLabel = (month: string) =>
       <div v-if="!started" class="space-y-5" data-testid="usage-intro">
         <p class="text-sm leading-relaxed">{{ $t("usage.intro") }}</p>
         <UsagePrivacy class="rounded-panel bg-surface-subtle p-4" />
-        <p v-if="obstacle || counting" class="text-sm font-medium" role="status">
-          {{ $t(obstacle ? `usage.${obstacle}` : "usage.already") }}
-        </p>
+        <div
+          v-if="obstacle || counting"
+          class="flex flex-wrap items-center justify-between gap-3 text-sm font-medium"
+          role="status"
+        >
+          <span class="min-w-0 flex-1 basis-60">
+            {{ $t(obstacle ? `usage.${obstacle}` : "usage.already") }}
+          </span>
+          <button
+            v-if="obstacle === 'needUpdate'"
+            type="button"
+            class="btn"
+            @click="emit('update-firmware')"
+          >
+            {{ $t("usage.updateFirmware") }}
+          </button>
+        </div>
         <div class="flex flex-wrap justify-end gap-2">
           <button
             type="button"
@@ -276,6 +293,20 @@ const monthLabel = (month: string) =>
             @click="run(usage.readKeypad, 'read')"
           >
             <refresh-icon :size="20" :class="{ 'animate-spin': busy }" />
+          </button>
+        </div>
+
+        <!-- The keypad section of the last tab says the same -->
+        <div
+          v-if="obstacle === 'needUpdate' && tab !== 'data'"
+          class="flex flex-wrap items-center justify-between gap-3 rounded-panel bg-surface-subtle px-4 py-3 text-sm"
+          role="status"
+        >
+          <span class="min-w-0 flex-1 basis-60">
+            {{ $t("usage.needUpdate") }}
+          </span>
+          <button type="button" class="btn" @click="emit('update-firmware')">
+            {{ $t("usage.updateFirmware") }}
           </button>
         </div>
 
@@ -468,6 +499,14 @@ const monthLabel = (month: string) =>
                   )
                 }}
               </p>
+              <button
+                v-if="obstacle === 'needUpdate'"
+                type="button"
+                class="btn"
+                @click="emit('update-firmware')"
+              >
+                {{ $t("usage.updateFirmware") }}
+              </button>
               <button
                 v-if="counting"
                 type="button"

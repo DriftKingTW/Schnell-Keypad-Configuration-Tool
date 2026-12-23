@@ -720,9 +720,16 @@ const openCloudModal = () => {
 // Key usage statistics.
 const { usageConsent } = useKeyUsage();
 const showUsage = ref(false);
+const firmwareMenu = ref<InstanceType<typeof AppMenu> | null>(null);
 const deviceConnection = ref<InstanceType<typeof DeviceConnection> | null>(
   null
 );
+const updateFirmware = async () => {
+  showUsage.value = false;
+  // Closing gives the focus back first.
+  await nextTick();
+  firmwareMenu.value?.show();
+};
 
 // Suggest the current layout's title as the default save name.
 const cloudSuggestedName = computed(
@@ -911,6 +918,7 @@ initializeLayout();
 
       <!-- Firmware: version + old versions + install -->
       <AppMenu
+        ref="firmwareMenu"
         class="sm:relative"
         data-tour="firmware"
         panel-class="nav-menu p-4"
@@ -947,9 +955,12 @@ initializeLayout();
           :label="$t('showOldVersions')"
           class="mt-3"
         />
+        <p class="mt-3 text-xs leading-relaxed text-ink-muted">
+          {{ $t("installResets") }}
+        </p>
         <p
           v-if="usageConsent"
-          class="mt-3 text-xs leading-relaxed text-ink-muted"
+          class="mt-2 text-xs leading-relaxed text-ink-muted"
         >
           {{ $t("usage.beforeUpdate") }}
         </p>
@@ -1388,7 +1399,10 @@ initializeLayout();
       @load="onCloudConfigLoad"
     />
 
-    <KeyUsageModal v-model:isOpen="showUsage" />
+    <KeyUsageModal
+      v-model:isOpen="showUsage"
+      @update-firmware="updateFirmware"
+    />
 
     <KeyInfoEditor
       ref="keyInfoEditor"

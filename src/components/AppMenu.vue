@@ -3,7 +3,7 @@
 // the panel (`panelClass`). A press outside or Esc closes it: a click-away
 // backdrop would not do, as `fixed` is confined to the bar inside a glass
 // (backdrop-filter) parent.
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 
 defineProps<{ panelClass?: string }>();
 
@@ -12,6 +12,14 @@ const root = ref<HTMLElement | null>(null);
 
 const toggle = () => (open.value = !open.value);
 const close = () => (open.value = false);
+/** Opens it from elsewhere on the page. */
+const show = async () => {
+  open.value = true;
+  await nextTick();
+  // The trigger, so that Esc and Tab work as if it had been pressed.
+  root.value?.querySelector("button")?.focus();
+};
+defineExpose({ show });
 
 const onPointerDown = (e: PointerEvent) => {
   if (open.value && !root.value?.contains(e.target as Node)) close();
