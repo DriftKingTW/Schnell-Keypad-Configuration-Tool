@@ -16,7 +16,7 @@
 }
 
 .dark {
-  --ui-accent: #3fae78;
+  --ui-accent: #50c089;
   --ui-on-accent: #04150d; // white would be too faint on the lighter green
 
   --sk-tray: #121214;
@@ -82,7 +82,7 @@
 
     &:hover,
     &:focus-visible {
-      @apply bg-fill text-ink;
+      @apply bg-glass-active text-ink;
     }
   }
 

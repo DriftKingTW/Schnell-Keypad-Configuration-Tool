@@ -32,7 +32,7 @@ const menuPlacement = computed(() =>
     : "top-full mt-2 origin-top-right"
 );
 
-// Index of the macro assigned to this key (-1 if none), highlighted in the list.
+// Index of the macro assigned to this key (-1 if none), checked in the list.
 const currentMacroIndex = computed(() => {
   const value = text.value || "";
   return value.startsWith("MACRO_") ? Number(value.slice(6)) : -1;
@@ -109,33 +109,27 @@ const macroPreview = (m: any) => {
               v-for="(m, i) in macros"
               :key="i"
               type="button"
-              class="block w-full rounded-control px-3 py-2 text-left"
-              :class="
-                i === currentMacroIndex
-                  ? 'bg-glass-chosen'
-                  : 'hover:bg-fill'
-              "
+              class="flex w-full items-start gap-2 rounded-control px-3 py-2 text-left hover:bg-glass-active"
+              :aria-current="i === currentMacroIndex || undefined"
               @click="
                 emit('assignMacro', i);
                 close();
               "
             >
-              <div
-                class="truncate"
-                :class="
-                  i === currentMacroIndex ? 'font-semibold' : 'font-medium'
-                "
-              >
-                {{ m.name || `${$t("macro")} ${i}` }}
-              </div>
-              <div
-                class="truncate text-xs"
-                :class="
-                  i === currentMacroIndex ? 'text-ink-soft' : 'text-ink-muted'
-                "
-              >
-                {{ macroPreview(m) || "—" }}
-              </div>
+              <!-- Its room is kept, so all names start on one line. -->
+              <check-icon
+                :size="16"
+                class="mt-0.5 shrink-0"
+                :class="{ invisible: i !== currentMacroIndex }"
+              />
+              <span class="min-w-0">
+                <span class="block truncate font-medium">
+                  {{ m.name || `${$t("macro")} ${i}` }}
+                </span>
+                <span class="block truncate text-xs text-ink-muted">
+                  {{ macroPreview(m) || "—" }}
+                </span>
+              </span>
             </button>
             <p v-if="macros.length === 0" class="px-3 py-2 text-ink-muted">
               {{ $t("addMacro") }}
