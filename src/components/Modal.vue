@@ -90,13 +90,13 @@ onBeforeUnmount(release);
         class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       >
         <div
-          class="absolute inset-0 bg-black/50"
+          class="absolute inset-0 bg-scrim"
           aria-hidden="true"
           @click="close"
         ></div>
         <div
           ref="panel"
-          class="relative flex max-h-full w-full flex-col rounded-card bg-surface shadow-xl outline-none"
+          class="relative flex max-h-full w-full flex-col rounded-card bg-surface shadow-glass outline-none"
           :class="width"
           role="dialog"
           aria-modal="true"
@@ -106,7 +106,7 @@ onBeforeUnmount(release);
           <div
             class="flex shrink-0 items-center justify-between border-b border-line py-3 pl-5 pr-3"
           >
-            <h2 class="text-[17px] font-semibold">{{ title }}</h2>
+            <h2 class="break-phrases text-[17px] font-semibold">{{ title }}</h2>
             <button
               type="button"
               class="btn-icon"

@@ -65,6 +65,17 @@ const baseUrl = import.meta.env.BASE_URL;
 const i18n = useI18n();
 document.title = i18n.t("navTitle");
 
+// The typefaces and line breaks follow the language that is shown: English
+// where there is no translation.
+watch(
+  i18n.locale,
+  (locale) => {
+    document.documentElement.lang =
+      ["zh-TW", "zh-CN"].find((lang) => locale.startsWith(lang)) ?? "en";
+  },
+  { immediate: true }
+);
+
 // Type declarations
 type Coordinate = {
   row: number;
@@ -909,7 +920,7 @@ initializeLayout();
     <!-- Navigation: a glass bar that stays at the top (icons only below lg).
          Its margins and width line up with the cards in <main>. -->
     <nav
-      class="glass-nav sticky top-3 z-30 mt-3 flex h-14 w-[calc(100%-2rem)] max-w-[1232px] shrink-0 items-center gap-1 rounded-full pl-5 pr-2 sm:w-[calc(100%-3rem)]"
+      class="glass sticky top-3 z-30 mt-3 flex h-14 w-[calc(100%-2rem)] max-w-[1232px] shrink-0 items-center gap-1 rounded-full pl-5 pr-2 sm:w-[calc(100%-3rem)]"
     >
       <div class="mr-auto flex items-center gap-2.5">
         <img
@@ -1061,7 +1072,7 @@ initializeLayout();
            past the round corners above and below. -->
       <header class="flex flex-wrap items-center justify-between gap-3 px-5">
         <h1
-          class="text-[34px] font-bold leading-tight tracking-tight sm:text-3xl"
+          class="break-phrases text-[34px] font-bold leading-tight tracking-tight sm:text-3xl"
         >
           {{ $t("keymapTitle") }}
         </h1>
@@ -1185,7 +1196,7 @@ initializeLayout();
                     data-testid="tt-target"
                   >
                     <span
-                      class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-fill text-xs font-semibold tabular-nums"
+                      class="flex h-6 w-6 shrink-0 items-center justify-center rounded-kbd bg-fill text-xs font-semibold tabular-nums"
                     >
                       {{ ttLayoutIndex }}
                     </span>
@@ -1357,14 +1368,14 @@ initializeLayout();
     <Transition name="fade">
       <div
         v-if="isDragging"
-        class="fixed inset-0 z-40 bg-black/50 p-4 sm:p-6"
+        class="fixed inset-0 z-40 bg-scrim p-4 sm:p-6"
         data-testid="drop-overlay"
         @drop.prevent="uploadFile"
         @dragover.prevent
         @dragleave="dragleave"
       >
         <div
-          class="pointer-events-none flex h-full flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-white/70 text-lg font-semibold text-white"
+          class="glass pointer-events-none flex h-full flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-line-hover text-lg font-semibold"
         >
           <cloud-upload-icon :size="48" />
           {{ $t("dragDrop") }}
@@ -1401,7 +1412,7 @@ initializeLayout();
         role="status"
       >
         <div
-          class="glass flex items-center gap-2.5 rounded-panel px-4 py-3 text-sm font-medium"
+          class="glass-solid flex items-center gap-2.5 rounded-panel px-4 py-3 text-sm font-medium"
         >
           <check-circle-icon
             v-if="toastType === 'success'"

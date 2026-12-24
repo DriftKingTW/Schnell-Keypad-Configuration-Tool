@@ -34,7 +34,7 @@ onBeforeUnmount(() =>
   <div ref="root" @keydown.esc="onEscape">
     <slot name="trigger" :open="open" :toggle="toggle"></slot>
     <Transition name="pop">
-      <div v-if="open" class="menu absolute" :class="panelClass">
+      <div v-if="open" class="menu glass-solid absolute" :class="panelClass">
         <slot :close="close"></slot>
       </div>
     </Transition>

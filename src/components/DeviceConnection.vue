@@ -589,7 +589,7 @@ onMounted(() => checkNetwork(true));
             <div class="flex items-center gap-1">
               <button
                 type="button"
-                class="rounded-full px-3 py-1.5 text-sm text-ink-soft hover:bg-fill hover:text-ink"
+                class="rounded-full px-3 py-1.5 text-sm text-ink-soft hover:bg-glass-active hover:text-ink"
                 @click="clearSerialOutput"
               >
                 {{ $t("clearLog") }}

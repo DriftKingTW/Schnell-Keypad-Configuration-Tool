@@ -257,7 +257,7 @@ const formatDate = (iso: string) => new Date(iso).toLocaleString();
     @confirm="onConfirm"
   >
     <template #body>
-      <p class="text-sm text-ink-soft">{{ confirm.message }}</p>
+      <p class="text-sm text-ink-soft [overflow-wrap:anywhere]">{{ confirm.message }}</p>
     </template>
   </Modal>
 </template>

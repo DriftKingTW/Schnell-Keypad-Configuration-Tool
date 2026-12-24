@@ -21,6 +21,7 @@
     "vuex": "^4.1.0"
   },
   "devDependencies": {
+    "@driftkingtw/ui-styles": "github:DriftKingTW/ui-styles#v0.1.5",
     "@intlify/unplugin-vue-i18n": "^11.2.10",
     "@types/dom-serial": "^1.0.7",
     "@vitejs/plugin-vue": "^6.1.2",

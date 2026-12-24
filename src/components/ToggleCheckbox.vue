@@ -18,11 +18,11 @@ const value = computed({
   >
     <input v-model="value" type="checkbox" role="switch" class="peer sr-only" />
     <span
-      class="relative h-6 w-10 shrink-0 rounded-full transition-colors duration-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+      class="relative h-6 w-10 shrink-0 rounded-full transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
       :class="value ? 'bg-accent' : 'bg-line-strong'"
     >
       <span
-        class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-200"
+        class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ease-spring"
         :class="value ? 'translate-x-4' : ''"
       ></span>
     </span>

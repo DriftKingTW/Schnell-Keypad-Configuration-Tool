@@ -34,7 +34,7 @@ const update = computed(() =>
       </dd>
       <dd
         v-if="update"
-        class="rounded-md bg-fill px-1.5 py-0.5 text-xs font-medium"
+        class="rounded-full bg-fill px-2 py-0.5 text-xs font-medium"
       >
         {{ $t("deviceInfo.update", { version: update }) }}
       </dd>
@@ -46,7 +46,7 @@ const update = computed(() =>
       <dt class="shrink-0 text-ink-muted">{{ $t("deviceInfo.layout") }}</dt>
       <dd class="flex min-w-0 items-center gap-1.5 font-medium">
         <span
-          class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-fill text-xs font-semibold tabular-nums"
+          class="flex h-6 w-6 shrink-0 items-center justify-center rounded-kbd bg-fill text-xs font-semibold tabular-nums"
         >
           {{ info.layout }}
         </span>
