@@ -204,7 +204,7 @@ initializeLayout();
 <template>
   <section class="panel flex flex-col gap-4" data-tour="macros">
     <div class="flex flex-wrap items-center gap-2">
-      <h2 class="mr-auto text-lg font-semibold">{{ $t("macro") }}</h2>
+      <h2 class="break-phrases mr-auto text-lg font-semibold">{{ $t("macro") }}</h2>
       <button type="button" class="btn" @click="removeEmptyMacros">
         <broom-icon :size="18" />
         {{ $t("removeEmptyMacro") }}
@@ -305,8 +305,8 @@ initializeLayout();
 // Recording key strokes. Doubled class to match .field.field.
 .macro-active.macro-active {
   border-color: transparent;
-  outline: 2px solid var(--sk-accent);
-  background-color: color-mix(in srgb, var(--sk-accent) 14%, var(--sk-field));
+  outline: 2px solid var(--ui-accent);
+  background-color: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-field));
 }
 
 .arrow {

@@ -223,7 +223,7 @@ const TIP_BELOW = ["usb", "boot", "reset", "battery", "system1", "system2"];
 }
 
 .cable-enter-active {
-  transition: transform 700ms var(--sk-ease-spring);
+  transition: transform 700ms var(--ui-ease-spring);
 }
 
 .cable-leave-active {
@@ -236,7 +236,7 @@ const TIP_BELOW = ["usb", "boot", "reset", "battery", "system1", "system2"];
 }
 
 .part-tip {
-  @apply pointer-events-none absolute w-max max-w-[11rem] whitespace-pre-line rounded-lg bg-ink px-2.5 py-1.5 text-left text-xs font-medium text-canvas opacity-0 shadow-lg transition-opacity duration-150 sm:max-w-xs;
+  @apply pointer-events-none absolute w-max max-w-[11rem] whitespace-pre-line rounded-thumb bg-ink px-2.5 py-1.5 text-left text-xs font-medium text-canvas opacity-0 shadow-glass transition-opacity duration-fast sm:max-w-xs;
   // Only the tip is above the keys and the cable, not the part it belongs to.
   z-index: 2;
   bottom: calc(100% + 0.5rem);

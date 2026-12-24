@@ -318,7 +318,9 @@ initializeLayout();
     @update:isOpen="closerotaryEncoderModal"
   >
     <template #body>
-      <p class="text-center text-sm text-ink-muted">
+      <p
+        class="text-center text-sm text-ink-soft [overflow-wrap:anywhere] [text-wrap:balance]"
+      >
         {{ $t("layout") }} {{ currentLayoutIndex }}
         <template v-if="configTitles[currentLayoutIndex]">
           · {{ configTitles[currentLayoutIndex] }}
@@ -404,7 +406,7 @@ initializeLayout();
     filter: brightness(1.06);
   }
   &:active {
-    transform: scale(0.96);
+    scale: 0.96;
   }
 }
 </style>

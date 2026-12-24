@@ -1,5 +1,16 @@
+@use "sass:meta";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+// The shared look, in Tailwind's layers: after its reset, before its utilities.
+@layer base {
+  @include meta.load-css("@driftkingtw/ui-styles/glass/tokens.css");
+  @include meta.load-css("@driftkingtw/ui-styles/glass/base.css");
+}
+@layer components {
+  @include meta.load-css("@driftkingtw/ui-styles/glass/utilities.css");
+}
 
 @import "assets/scss/index.scss";

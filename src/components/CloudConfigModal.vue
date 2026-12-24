@@ -173,10 +173,10 @@ const formatDate = (iso: string) => new Date(iso).toLocaleString();
       <!-- Signed in -->
       <div v-else class="space-y-4">
         <div class="flex items-center justify-between gap-2 text-sm">
-          <span class="truncate text-ink-muted">{{ user.email }}</span>
+          <span class="truncate text-ink-soft">{{ user.email }}</span>
           <button
             type="button"
-            class="whitespace-nowrap font-medium text-danger hover:underline"
+            class="whitespace-nowrap font-medium text-ink-soft hover:text-ink hover:underline"
             @click="onSignOut"
           >
             {{ $t("cloud.signOut") }}
@@ -206,7 +206,7 @@ const formatDate = (iso: string) => new Date(iso).toLocaleString();
         <!-- Saved configs list -->
         <p
           v-if="loading || configs.length === 0"
-          class="py-4 text-center text-sm text-ink-muted"
+          class="py-4 text-center text-sm text-ink-soft"
         >
           {{ loading ? $t("cloud.loading") : $t("cloud.empty") }}
         </p>
@@ -257,7 +257,7 @@ const formatDate = (iso: string) => new Date(iso).toLocaleString();
     @confirm="onConfirm"
   >
     <template #body>
-      <p class="text-sm text-ink-soft">{{ confirm.message }}</p>
+      <p class="text-sm text-ink-soft [overflow-wrap:anywhere]">{{ confirm.message }}</p>
     </template>
   </Modal>
 </template>

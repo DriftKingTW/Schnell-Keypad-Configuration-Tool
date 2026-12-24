@@ -63,7 +63,7 @@ const macroPreview = (m: any) => {
            here, so Esc does not also close that dialog. -->
       <div
         v-show="open"
-        class="glass fixed z-[60] flex items-center gap-1.5 rounded-panel p-1.5"
+        class="glass-strong fixed z-[60] flex items-center gap-1.5 rounded-panel p-1.5"
         :style="{
           [position.floatLeft ? 'right' : 'left']: `${position.x}px`,
           top: `${position.y}px`,
@@ -112,7 +112,7 @@ const macroPreview = (m: any) => {
               class="block w-full rounded-control px-3 py-2 text-left"
               :class="
                 i === currentMacroIndex
-                  ? 'bg-accent text-on-accent'
+                  ? 'bg-glass-chosen'
                   : 'hover:bg-fill'
               "
               @click="
@@ -120,12 +120,19 @@ const macroPreview = (m: any) => {
                 close();
               "
             >
-              <div class="truncate font-medium">
+              <div
+                class="truncate"
+                :class="
+                  i === currentMacroIndex ? 'font-semibold' : 'font-medium'
+                "
+              >
                 {{ m.name || `${$t("macro")} ${i}` }}
               </div>
               <div
                 class="truncate text-xs"
-                :class="i === currentMacroIndex ? 'opacity-80' : 'text-ink-muted'"
+                :class="
+                  i === currentMacroIndex ? 'text-ink-soft' : 'text-ink-muted'
+                "
               >
                 {{ macroPreview(m) || "—" }}
               </div>

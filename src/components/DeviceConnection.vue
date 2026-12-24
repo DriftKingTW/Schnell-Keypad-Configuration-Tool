@@ -578,7 +578,7 @@ onMounted(() => checkNetwork(true));
       <Transition name="sheet">
         <div
           v-if="showSerialMonitor"
-          class="glass overflow-hidden rounded-card"
+          class="glass-strong overflow-hidden rounded-card"
           data-testid="serial-monitor"
         >
           <div class="flex items-center justify-between py-2 pl-5 pr-3">
@@ -589,7 +589,7 @@ onMounted(() => checkNetwork(true));
             <div class="flex items-center gap-1">
               <button
                 type="button"
-                class="rounded-full px-3 py-1.5 text-sm text-ink-soft hover:bg-fill hover:text-ink"
+                class="rounded-full px-3 py-1.5 text-sm text-ink-soft hover:bg-glass-active hover:text-ink"
                 @click="clearSerialOutput"
               >
                 {{ $t("clearLog") }}
@@ -634,7 +634,7 @@ onMounted(() => checkNetwork(true));
               </label>
               <button
                 type="button"
-                class="text-sm font-medium text-accent hover:underline disabled:no-underline disabled:opacity-50"
+                class="text-sm font-medium text-ink underline disabled:opacity-50"
                 :disabled="wifiBusy || scanningWifi"
                 @click="scanWifiViaSerial"
               >
@@ -676,7 +676,7 @@ onMounted(() => checkNetwork(true));
               autocomplete="off"
             />
           </label>
-          <p class="text-xs text-ink-muted">{{ $t("wifiConfigHint") }}</p>
+          <p class="text-xs text-ink-soft">{{ $t("wifiConfigHint") }}</p>
         </div>
       </template>
       <template #footer>

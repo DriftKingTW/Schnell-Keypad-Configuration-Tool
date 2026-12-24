@@ -106,6 +106,7 @@ const start = async () => {
         }
       });
     },
+    onPopoverRender: ({ title }) => title.classList.add("break-phrases"),
     onDestroyed: () => {
       tour = null;
       // Seen once is enough; the header button replays it.
@@ -140,7 +141,7 @@ onBeforeUnmount(() => tour?.destroy());
 <style lang="scss">
 // Ring the highlighted control so it stands out on the dark theme too.
 .driver-active .driver-active-element {
-  outline: 2px solid var(--sk-accent);
+  outline: 2px solid var(--ui-accent);
   outline-offset: 6px;
   // Plus the offset: the stage's own corners (stageRadius), so the ring fits.
   border-radius: 10px;
@@ -148,10 +149,11 @@ onBeforeUnmount(() => tour?.destroy());
 
 .driver-popover.schnell-tour {
   max-width: 420px;
-  border-radius: var(--sk-radius-panel);
-  background-color: var(--sk-surface);
+  border-radius: var(--ui-radius-panel);
+  background-color: var(--ui-surface);
   padding: 1.25rem;
-  color: var(--sk-ink);
+  box-shadow: var(--ui-glass-shadow);
+  color: var(--ui-ink);
   font-family: inherit;
 
   .driver-popover-title,
@@ -168,7 +170,7 @@ onBeforeUnmount(() => tour?.destroy());
   }
 
   .driver-popover-description {
-    color: var(--sk-ink-soft);
+    color: var(--ui-ink-soft);
 
     ul {
       list-style: disc;
@@ -183,31 +185,30 @@ onBeforeUnmount(() => tour?.destroy());
 
   .driver-popover-progress-text,
   .driver-popover-close-btn {
-    color: var(--sk-ink-muted);
+    color: var(--ui-ink-muted);
   }
 
   .driver-popover-navigation-btns button {
-    border: 1px solid var(--sk-field-edge);
+    border: 0;
     border-radius: 9999px;
-    background-color: var(--sk-field);
+    background-color: var(--ui-fill);
     padding: 0.375rem 0.875rem;
-    color: var(--sk-ink);
+    color: var(--ui-ink);
     font-size: 0.8125rem;
     font-weight: 500;
     text-shadow: none;
   }
 
   .driver-popover-navigation-btns .driver-popover-next-btn {
-    border-color: transparent;
-    background-color: var(--sk-accent);
-    color: var(--sk-on-accent);
+    background-color: var(--ui-accent);
+    color: var(--ui-on-accent);
     font-weight: 600;
   }
 
   // The arrow is drawn with borders in the popover's colour.
   @each $side in left, right, top, bottom {
     .driver-popover-arrow-side-#{$side}.driver-popover-arrow {
-      border-#{$side}-color: var(--sk-surface);
+      border-#{$side}-color: var(--ui-surface);
     }
   }
 }

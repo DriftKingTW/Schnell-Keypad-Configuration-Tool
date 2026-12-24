@@ -24,8 +24,8 @@ const blur = (e: KeyboardEvent) => (e.currentTarget as HTMLElement).blur();
       role="tooltip"
       class="tt-help-panel absolute inset-x-0 top-9 z-40 block pt-2 sm:left-0 sm:right-auto sm:top-full sm:w-96"
     >
-      <span class="menu block space-y-3 p-4">
-        <strong class="block text-base font-semibold">
+      <span class="menu glass-solid block space-y-3 p-4">
+        <strong class="break-phrases block text-base font-semibold">
           {{ $t("ttHelp.title") }}
         </strong>
         <span
@@ -72,8 +72,8 @@ const blur = (e: KeyboardEvent) => (e.currentTarget as HTMLElement).blur();
   visibility: hidden;
   opacity: 0;
   transition:
-    opacity 150ms,
-    visibility 0s 150ms;
+    opacity var(--ui-duration-fast),
+    visibility 0s var(--ui-duration-fast);
 
   .tt-help:hover &,
   .tt-help:focus-within & {
@@ -88,7 +88,7 @@ const blur = (e: KeyboardEvent) => (e.currentTarget as HTMLElement).blur();
   flex-shrink: 0;
   align-items: center;
   gap: 0.5rem;
-  border-radius: 0.75rem;
+  border-radius: var(--ui-radius-control);
   background-color: var(--sk-tray);
   padding: 0.5rem;
   font-size: 0.75rem;
@@ -103,7 +103,7 @@ const blur = (e: KeyboardEvent) => (e.currentTarget as HTMLElement).blur();
   align-items: center;
   justify-content: center;
   border: 1px solid var(--sk-key-edge);
-  border-radius: 0.5rem;
+  border-radius: var(--ui-radius-thumb);
   background-color: var(--sk-key);
   box-shadow: 0 2px 0 var(--sk-key-edge);
 }
@@ -111,8 +111,8 @@ const blur = (e: KeyboardEvent) => (e.currentTarget as HTMLElement).blur();
 .demo-layouts {
   position: relative;
   display: flex;
-  border-radius: 0.5rem;
-  background-color: var(--sk-fill);
+  border-radius: var(--ui-radius-thumb);
+  background-color: var(--ui-fill);
   padding: 0.125rem;
 
   > span {
@@ -125,8 +125,8 @@ const blur = (e: KeyboardEvent) => (e.currentTarget as HTMLElement).blur();
   }
   > .demo-current {
     position: absolute;
-    border-radius: 0.375rem;
-    background-color: var(--sk-segment);
+    border-radius: var(--ui-radius-kbd);
+    background-color: var(--ui-segment);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
   }
 }
@@ -173,10 +173,10 @@ const blur = (e: KeyboardEvent) => (e.currentTarget as HTMLElement).blur();
 }
 
 @mixin pressed {
-  border-color: var(--sk-accent);
-  background-color: var(--sk-accent);
-  box-shadow: 0 0 0 var(--sk-accent);
-  color: var(--sk-on-accent);
+  border-color: var(--ui-accent);
+  background-color: var(--ui-accent);
+  box-shadow: 0 0 0 var(--ui-accent);
+  color: var(--ui-on-accent);
   transform: translateY(2px);
 }
 
