@@ -96,7 +96,7 @@ onBeforeUnmount(release);
         ></div>
         <div
           ref="panel"
-          class="relative flex max-h-full w-full flex-col rounded-card glass outline-none"
+          class="relative flex max-h-full w-full flex-col rounded-card bg-surface shadow-glass outline-none"
           :class="width"
           role="dialog"
           aria-modal="true"

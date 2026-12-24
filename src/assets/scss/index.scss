@@ -148,14 +148,9 @@
     }
   }
 
-  // On glass all text is ink or ink-soft, and hover is lighter than the fill.
-  .glass {
-    .btn-icon:hover {
-      @apply bg-glass-active;
-    }
-    .field-label {
-      @apply text-ink-soft;
-    }
+  // On glass, hover is lighter than the fill.
+  .glass .btn-icon:hover {
+    @apply bg-glass-active;
   }
 
   .nav-item {
@@ -392,7 +387,7 @@
       --ui-ink-muted: #a1a1a6;
       --ui-success: #34d399;
       --ui-info: #7dd3fc;
-      --ui-warning: #fcd34d;
+      --ui-warning: #ff9f0a;
     }
   }
 

@@ -634,7 +634,7 @@ onMounted(() => checkNetwork(true));
               </label>
               <button
                 type="button"
-                class="text-sm font-medium text-ink underline disabled:opacity-50"
+                class="text-sm font-medium text-accent hover:underline disabled:no-underline disabled:opacity-50"
                 :disabled="wifiBusy || scanningWifi"
                 @click="scanWifiViaSerial"
               >
@@ -676,7 +676,7 @@ onMounted(() => checkNetwork(true));
               autocomplete="off"
             />
           </label>
-          <p class="text-xs text-ink-soft">{{ $t("wifiConfigHint") }}</p>
+          <p class="text-xs text-ink-muted">{{ $t("wifiConfigHint") }}</p>
         </div>
       </template>
       <template #footer>

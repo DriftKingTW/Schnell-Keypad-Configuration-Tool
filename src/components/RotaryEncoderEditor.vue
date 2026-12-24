@@ -319,7 +319,7 @@ initializeLayout();
   >
     <template #body>
       <p
-        class="text-center text-sm text-ink-soft [overflow-wrap:anywhere] [text-wrap:balance]"
+        class="text-center text-sm text-ink-muted [overflow-wrap:anywhere] [text-wrap:balance]"
       >
         {{ $t("layout") }} {{ currentLayoutIndex }}
         <template v-if="configTitles[currentLayoutIndex]">
