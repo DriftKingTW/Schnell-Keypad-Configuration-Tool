@@ -917,11 +917,10 @@ initializeLayout();
     class="flex min-h-screen flex-col items-center bg-canvas text-ink"
     @dragenter="onDragEnter"
   >
-    <!-- Navigation: a glass bar that stays at the top (icons only below lg), the
-         strong kind: the black keypad and its gold knob pass under it.
+    <!-- Navigation: a glass bar that stays at the top (icons only below lg).
          Its margins and width line up with the cards in <main>. -->
     <nav
-      class="glass-strong sticky top-3 z-30 mt-3 flex h-14 w-[calc(100%-2rem)] max-w-[1232px] shrink-0 items-center gap-1 rounded-full pl-5 pr-2 sm:w-[calc(100%-3rem)]"
+      class="glass sticky top-3 z-30 mt-3 flex h-14 w-[calc(100%-2rem)] max-w-[1232px] shrink-0 items-center gap-1 rounded-full pl-5 pr-2 sm:w-[calc(100%-3rem)]"
     >
       <div class="mr-auto flex items-center gap-2.5">
         <img
@@ -1376,7 +1375,7 @@ initializeLayout();
         @dragleave="dragleave"
       >
         <div
-          class="glass-strong pointer-events-none flex h-full flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-line-hover text-lg font-semibold"
+          class="glass pointer-events-none flex h-full flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-line-hover text-lg font-semibold"
         >
           <cloud-upload-icon :size="48" />
           {{ $t("dragDrop") }}

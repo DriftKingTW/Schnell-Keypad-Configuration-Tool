@@ -4,6 +4,8 @@
 :root {
   --ui-accent: #1e6b47; // British racing green
   --ui-font-latin: "Inter", -apple-system, BlinkMacSystemFont; // index.html loads it
+  // Light glass has no shape of its own on the white page: a hairline draws it.
+  --ui-glass-edge: rgb(0 0 0 / 0.07);
 
   // The keypad: a tray holding raised keycaps.
   --sk-tray: #f2f2f6;
@@ -147,7 +149,7 @@
   }
 
   // On glass all text is ink or ink-soft, and hover is lighter than the fill.
-  .glass-strong {
+  .glass {
     .btn-icon:hover {
       @apply bg-glass-active;
     }

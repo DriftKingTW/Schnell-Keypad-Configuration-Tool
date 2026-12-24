@@ -578,7 +578,7 @@ onMounted(() => checkNetwork(true));
       <Transition name="sheet">
         <div
           v-if="showSerialMonitor"
-          class="glass-strong overflow-hidden rounded-card"
+          class="glass overflow-hidden rounded-card"
           data-testid="serial-monitor"
         >
           <div class="flex items-center justify-between py-2 pl-5 pr-3">

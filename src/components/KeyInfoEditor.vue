@@ -63,7 +63,7 @@ const macroPreview = (m: any) => {
            here, so Esc does not also close that dialog. -->
       <div
         v-show="open"
-        class="glass-strong fixed z-[60] flex items-center gap-1.5 rounded-panel p-1.5"
+        class="glass fixed z-[60] flex items-center gap-1.5 rounded-panel p-1.5"
         :style="{
           [position.floatLeft ? 'right' : 'left']: `${position.x}px`,
           top: `${position.y}px`,
