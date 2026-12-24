@@ -18,6 +18,18 @@ This is a web based keyconfig generator and firmware install tool for [Schnell K
 - [x] Vertical key cap layout ui
 - [ ] Customize keyboard layout
 
+### Key usage statistics
+
+Off by default. Once a user turns it on, the keypad (firmware 1.2.0 or newer)
+counts how often each key, shortcut, macro and the knob is used in each layout.
+It does not record the order or time of key presses, or what macros type. Over
+USB the page saves the totals by month in the browser's `localStorage` and shows
+a heat map, a ranking and a year in review.
+
+Nothing is uploaded unless the user also turns on cloud sync. That needs the
+`key_usage` table: run [`supabase/schema.sql`](supabase/schema.sql) in the
+Supabase SQL editor before deploying a version with this feature.
+
 ## Project setup
 
 ```shell

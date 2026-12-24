@@ -28,7 +28,11 @@ import WifiStrength3Icon from "icons/WifiStrength3.vue";
 import WifiStrength4Icon from "icons/WifiStrength4.vue";
 import WifiStrengthAlertOutlineIcon from "icons/WifiStrengthAlertOutline.vue";
 import Modal from "@/components/Modal.vue";
-import { deviceStatus, type DeviceInfo } from "@/composables/useDeviceStatus";
+import {
+  deviceStatus,
+  statsLink,
+  type DeviceInfo,
+} from "@/composables/useDeviceStatus";
 
 const { t } = useI18n();
 const store = useStore(key);
@@ -76,7 +80,7 @@ const openSerialRequest = async () => {
       if (port.value === opened) disconnectSerial();
     });
     readSerialData();
-    deviceInfoRead = readDeviceInfo(opened);
+    inTurn(() => readDeviceInfo(opened));
   } catch (error) {
     console.error("Error opening serial connection:", error);
     isSerialConnected.value = false;
@@ -102,6 +106,9 @@ const disconnectSerial = async () => {
   deviceStatus.info = null;
 };
 
+// The firmware installer opens the port itself, and cannot while it is in use.
+defineExpose({ disconnectSerial });
+
 const readSerialData = async () => {
   const textDecoder = new TextDecoderStream();
   if (port.value && (port.value as any).readable) {
@@ -126,13 +133,26 @@ const readSerialData = async () => {
 };
 
 // The keypad takes everything it receives within a second for one command, so
-// nothing else may be sent until it has answered this.
-let deviceInfoRead: Promise<void> = Promise.resolve();
+// they go one by one: each waits for the answer to the one before, or for
+// COMMAND_GAP after one that has no answer.
+const COMMAND_GAP = 1500;
+let lastTurn: Promise<unknown> = Promise.resolve();
+let quietUntil = 0;
+const inTurn = <T,>(task: () => Promise<T>): Promise<T> => {
+  const turn = lastTurn.then(async () => {
+    const wait = quietUntil - Date.now();
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+    return task();
+  });
+  lastTurn = turn.catch(() => {});
+  return turn;
+};
 
 const OLD_DEVICE: DeviceInfo = {
   firmware: null,
   layout: null,
   title: "",
+  stats: null,
 };
 
 // Resolves to null when there was no usable answer.
@@ -148,8 +168,8 @@ const askDeviceInfo = async (opened: any): Promise<DeviceInfo | null> => {
     const json = /<<<INFO_BEGIN>>>\s*(\{.*\})\s*<<<INFO_END>>>/.exec(reply);
     if (!json) continue;
     try {
-      const { firmware, layout, title } = JSON.parse(json[1]);
-      return { firmware, layout, title };
+      const { firmware, layout, title, stats } = JSON.parse(json[1]);
+      return { firmware, layout, title, stats: stats ?? null };
     } catch {
       return null; // Mixed up with other output.
     }
@@ -180,12 +200,13 @@ const followLayout = (received: number) => {
   deviceStatus.info.title = line[2];
 };
 
-const updateConfigViaSerial = async () => {
-  await deviceInfoRead;
+const updateConfigViaSerial = () => inTurn(sendConfig);
+const sendConfig = async () => {
   if (port.value && port.value.writable) {
     const writer = port.value.writable.getWriter();
     try {
       await writer.write(new TextEncoder().encode(props.configString));
+      quietUntil = Date.now() + COMMAND_GAP;
       toast(t("deviceUploadSuccess"), "success");
     } catch (error: any) {
       toast(`${t("deviceUploadError")}: ${error.message}`, "danger");
@@ -197,8 +218,8 @@ const updateConfigViaSerial = async () => {
 
 // Ask the device to dump its keyconfig.json and emit the JSON between the
 // <<<CONFIG_BEGIN>>> / <<<CONFIG_END>>> markers.
-const readConfigViaSerial = async () => {
-  await deviceInfoRead;
+const readConfigViaSerial = () => inTurn(askConfig);
+const askConfig = async () => {
   if (!port.value || !port.value.writable) return;
   const begin = "<<<CONFIG_BEGIN>>>";
   const end = "<<<CONFIG_END>>>";
@@ -236,10 +257,12 @@ const readConfigViaSerial = async () => {
   toast(t("deviceReadError"), "danger");
 };
 
-const writeSerial = async (data: string): Promise<boolean> => {
-  await deviceInfoRead;
-  return sendSerial(data);
-};
+const writeSerial = (data: string): Promise<boolean> =>
+  inTurn(async () => {
+    const sent = await sendSerial(data);
+    quietUntil = Date.now() + COMMAND_GAP;
+    return sent;
+  });
 
 const sendSerial = async (data: string): Promise<boolean> => {
   if (!port.value || !port.value.writable) return false;
@@ -255,16 +278,24 @@ const sendSerial = async (data: string): Promise<boolean> => {
   }
 };
 
-const requestJsonViaSerial = async (
+const requestJsonViaSerial = (
+  command: string,
+  begin: string,
+  end: string,
+  timeoutMs: number
+): Promise<any | null> =>
+  inTurn(() => askJson(command, begin, end, timeoutMs));
+const askJson = async (
   command: string,
   begin: string,
   end: string,
   timeoutMs: number
 ): Promise<any | null> => {
   const searchStart = serialOutput.value.length;
-  if (!(await writeSerial(command))) return null;
+  const opened = port.value;
+  if (!(await sendSerial(command))) return null;
   const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
+  while (port.value === opened && Date.now() < deadline) {
     const buf = serialOutput.value;
     const b = buf.indexOf(begin, searchStart);
     const e = b !== -1 ? buf.indexOf(end, b + begin.length) : -1;
@@ -282,6 +313,14 @@ const requestJsonViaSerial = async (
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   return null;
+};
+
+// Other output can end up in the middle of an answer: then ask for the state
+// again, which the command has already changed.
+statsLink.ask = async (command) => {
+  const ask = (text: string) =>
+    requestJsonViaSerial(text, "<<<STATS_BEGIN>>>", "<<<STATS_END>>>", 4000);
+  return (await ask(command)) ?? (await ask("READ_STATS"));
 };
 
 // ---------------------------------------------------------------------------
